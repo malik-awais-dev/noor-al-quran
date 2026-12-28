@@ -75,7 +75,7 @@
       dark:  { bg:'#231a24', surface:'#2e2230', surface2:'#3a2c3c', ink:'#f1e8ee', muted:'#b0a3b3',
                primary:'#af8eb1', primary2:'#c3a6c5', soft:'#402f42', accent:'#b7d0cc', border:'#443449' } }
   };
-  var DEFAULT_PALETTE = 'green'; // values mirror styles.css defaults exactly
+  var DEFAULT_PALETTE = 'indigo'; // Indigo is the shipped default; Green etc. still selectable from the drawer picker
 
   // Round 5b: legacy Round-4 single-hue ids -> nearest Round-5 theme
   var LEGACY_PALETTE_MAP = {
@@ -303,14 +303,14 @@
     document.head.appendChild(s);
   }
 
-  // ---------- Round 2: pin translation + reciter ----------
+  // ---------- Round 2: pin reciter ----------
+  // Translation is no longer pinned here — the default lives in app.js
+  // (CONFIG.DEFAULT_TRANSLATION = 'ur.jalandhry') and the drawer picker lets
+  // users switch Urdu authors. Reciter stays pinned because its picker is
+  // still hidden by stripSimplifiedUI below.
   function pinSettings() {
     var changed = false;
     try {
-      if (localStorage.getItem('nq:translation') !== PIN_TRANSLATION) {
-        localStorage.setItem('nq:translation', PIN_TRANSLATION);
-        changed = true;
-      }
       if (localStorage.getItem('nq:reciter') !== PIN_RECITER) {
         localStorage.setItem('nq:reciter', PIN_RECITER);
         changed = true;

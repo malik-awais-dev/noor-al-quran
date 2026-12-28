@@ -41,10 +41,12 @@
        ============================================================ */
     *,*::before,*::after{ box-sizing:border-box; }
     html,body{ margin:0; padding:0; }
-    html{ scroll-behavior:smooth; }
+    /* Base colour lives on <html> so the fixed .nq-pattern-bg layer
+       (z-index:-1) can paint between the page background and content. */
+    html{ scroll-behavior:smooth; background:var(--bg); }
     body{
       font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-      background:var(--bg);
+      background:transparent;
       color:var(--ink);
       line-height:1.65;
       font-size:16px;
@@ -1109,7 +1111,7 @@ kbd{
   display:flex; align-items:center; gap:12px;
   padding:10px 14px;
   padding-top: calc(10px + env(safe-area-inset-top, 0px));
-  background:linear-gradient(135deg, #0f5132 0%, #145c3b 100%);
+  background:linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
   color:#fff;
   box-shadow:0 4px 18px rgba(0,0,0,.18);
   transform:translateY(-110%);
@@ -1126,12 +1128,12 @@ kbd{
 .install-banner-text small{ display:block; font-size:12px; opacity:.85; margin-top:2px; }
 .install-banner-actions{ display:flex; align-items:center; gap:6px; flex-shrink:0; }
 .install-btn{
-  background:#b58a3b; color:#fff; border:0;
+  background:#fff; color:var(--primary); border:0;
   padding:8px 14px; border-radius:8px;
   font-weight:600; font-size:13px; cursor:pointer;
   transition:background .15s;
 }
-.install-btn:hover{ background:#c9994a; }
+.install-btn:hover{ filter:brightness(1.1); }
 .install-dismiss{
   background:transparent; border:0; color:#fff; opacity:.8;
   width:32px; height:32px; display:grid; place-items:center;
@@ -1189,3 +1191,25 @@ body.install-banner-open header.site{ top:64px; }
   .offline-progress{ bottom:76px; right:12px; left:12px; width:auto; }
   body.audio-open .offline-progress{ bottom:150px; }
 }
+
+/* ============================================================
+   DECORATIVE PATTERN BACKGROUND
+   ------------------------------------------------------------
+   Fixed, Mughal-floral tile painted in the active theme colour.
+   Implemented with CSS masking so the shape comes from pattern.svg
+   and the colour comes from --primary; it therefore recolours
+   automatically when the user switches themes (Green/Indigo/Rose/
+   Plum) or toggles light/dark. The opacity is deliberately low so
+   the text stays easy to read while reciting.
+   ============================================================ */
+.nq-pattern-bg{
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background-color:var(--primary);
+  -webkit-mask: url('./pattern.svg') center / 240px 240px repeat;
+          mask: url('./pattern.svg') center / 240px 240px repeat;
+  opacity:0.07;
+}
+[data-theme="dark"] .nq-pattern-bg{ opacity:0.10; }
