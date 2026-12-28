@@ -2416,10 +2416,60 @@
   Router.init();
   render();
 
-  // Register the service worker for offline + installable PWA (silent if it fails)
+  // Register the service worker for offline + installable PWA. When a new
+  // VERSION ships, sw.js already calls skipWaiting + clients.claim so the
+  // new worker takes control immediately — but the currently-rendered page
+  // still holds the old HTML/CSS/JS in memory. Prompt the user with a
+  // tap-to-refresh toast so they don't have to guess that a new version
+  // is available. Also re-check for updates every 10 min while the tab
+  // is open, so long sessions eventually pick up changes without a reload.
   if ('serviceWorker' in navigator){
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js').then((reg) => {
+        if (!reg) return;
+
+        const offerReload = () => {
+          // Guard against re-prompting if the user dismisses the toast.
+          if (window.__nqUpdatePrompted) return;
+          window.__nqUpdatePrompted = true;
+          const btn = el('button', {
+            class:'nq-update-toast',
+            type:'button',
+            'aria-label':'A new version is available · tap to refresh',
+          });
+          btn.innerHTML =
+            '<span class="nq-update-dot" aria-hidden="true"></span>' +
+            '<span>New version available</span>' +
+            '<strong>Refresh</strong>';
+          btn.addEventListener('click', () => {
+            // Ask the waiting worker to skip waiting (it already does on
+            // install, but this is defensive) and then reload.
+            if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+            location.reload();
+          });
+          document.body.appendChild(btn);
+        };
+
+        // 1) An update is discovered while the page is open.
+        reg.addEventListener('updatefound', () => {
+          const sw = reg.installing;
+          if (!sw) return;
+          sw.addEventListener('statechange', () => {
+            // Only prompt if there's already a controller — otherwise this
+            // is the first install (nothing to refresh away from).
+            if (sw.state === 'installed' && navigator.serviceWorker.controller){
+              offerReload();
+            }
+          });
+        });
+
+        // 2) Something took control after we loaded — the new SW activated
+        //    in another tab (or via skipWaiting). Same fix: offer reload.
+        navigator.serviceWorker.addEventListener('controllerchange', offerReload);
+
+        // 3) Long-lived tabs: poll for updates every 10 min.
+        setInterval(() => { try { reg.update(); } catch(_){} }, 10 * 60 * 1000);
+      }).catch(() => {});
     });
   }
 
