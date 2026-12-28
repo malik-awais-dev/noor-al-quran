@@ -5,7 +5,7 @@
 //   - Google Fonts + jsDelivr (Urdu webfont): cache-first with runtime cache
 //   - Audio CDN: pass through (files are large; browser handles its own cache)
 
-const VERSION = 'nq-v16';
+const VERSION = 'nq-v18';
 const SHELL   = 'nq-shell-'   + VERSION;
 const RUNTIME = 'nq-runtime-' + VERSION;
 
@@ -19,6 +19,7 @@ const APP_SHELL_URLS = [
   './icon.svg',
   './pattern.svg',
   './fonts/indopak.woff2',
+  './data/adhkar.json',
   './app%20fav%20icon.png',
 ];
 
