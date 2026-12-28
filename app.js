@@ -529,11 +529,30 @@
   // Track the verse currently in the middle of the viewport while reading a surah.
   // Uses IntersectionObserver with an inset root margin — a verse is "current"
   // when it's inside the middle 40% band of the viewport.
+  //
+  // Progress is monotonic *within a surah*: scrolling back up to re-read an
+  // earlier verse must not demote the saved resume point. The high-water mark
+  // is seeded from the persisted lastRead when re-entering the same surah, so
+  // returning readers keep their progress even when the surah opens near the
+  // top (verse 1 would otherwise fire before the user scrolls back down).
   let _readObserver = null;
+  let _sessionMaxVerse = { surahId: null, verse: 0 };
   function trackReadingProgress(surahMeta){
     if (_readObserver) _readObserver.disconnect();
 
+    if (_sessionMaxVerse.surahId !== surahMeta.number){
+      const persisted = LastRead.get();
+      _sessionMaxVerse = {
+        surahId: surahMeta.number,
+        verse: (persisted && persisted.surahId === surahMeta.number)
+          ? (parseInt(persisted.numberInSurah, 10) || 0)
+          : 0,
+      };
+    }
+
     const save = debounce((verseNum) => {
+      if (verseNum <= _sessionMaxVerse.verse) return;
+      _sessionMaxVerse.verse = verseNum;
       LastRead.set({
         surahId: surahMeta.number,
         surahName: surahMeta.englishName,
