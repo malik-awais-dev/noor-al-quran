@@ -304,7 +304,7 @@
   }
 
   // ---------- Round 2: pin reciter ----------
-  // Translation is no longer pinned here — the default lives in app.js
+  // Translation is no longer pinned here · the default lives in app.js
   // (CONFIG.DEFAULT_TRANSLATION = 'ur.jalandhry') and the drawer picker lets
   // users switch Urdu authors. Reciter stays pinned because its picker is
   // still hidden by stripSimplifiedUI below.
@@ -330,24 +330,17 @@
   //
   // Translation picker is kept (users need to switch between Urdu authors:
   // Jalandhry / Junagarhi / Ahmed Ali, plus the other languages). Reciter
-  // row stays hidden — reciter selection is still deliberately simplified.
+  // row stays hidden · reciter selection is still deliberately simplified.
   // The default translation (ur.junagarhi) continues to be set by app.js
   // via CONFIG.DEFAULT_TRANSLATION, so first-time users see Junagarhi.
   var uiStripped = false;
   function stripSimplifiedUI() {
+    // The redesigned drawer already renders a clean layout: "Translation"
+    // is the section heading in index.html, the reciter row is marked
+    // hidden directly in the markup, and Random surah + Keyboard shortcuts
+    // are first-class Tools entries. Nothing to strip anymore · kept as a
+    // no-op so the init pipeline below still finds it.
     if (uiStripped) return;
-    var r0 = $('#reciterSelect');
-    if (r0 && r0.closest('label')) r0.closest('label').style.display = 'none';
-    // Section heading says "Language & Voice" but voice is hidden; relabel.
-    var sec = $('#translationSelect') && $('#translationSelect').closest('.drawer-section');
-    if (sec) {
-      var h = sec.querySelector('h3');
-      if (h && /Language/.test(h.textContent)) h.textContent = 'Translation';
-    }
-    var rand = $('#drawerRandom');
-    if (rand) rand.remove();
-    var kbd = $('#drawerKbd');
-    if (kbd) kbd.remove();
     uiStripped = true;
   }
 
@@ -374,7 +367,7 @@
     var label = document.createElement('label');
     label.className = 'drawer-field';
     var span = document.createElement('span');
-    span.innerHTML = 'Urdu text size — <em id="nqUrduSizeVal">' + current + '</em>px';
+    span.innerHTML = 'Urdu text size · <em id="nqUrduSizeVal">' + current + '</em>px';
     var range = document.createElement('input');
     range.type = 'range';
     range.min = '18';

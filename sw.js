@@ -1,4 +1,4 @@
-// Noor al-Quran — service worker
+// Noor al-Quran · service worker
 // Strategy:
 //   - App shell (HTML/CSS/JS/icon/manifest): cache-first, updated in background
 //   - Al-Quran Cloud API: network-first, fall back to cache when offline
@@ -46,16 +46,16 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
 
-  // Don't cache audio streams — they're big and range requests get weird.
+  // Don't cache audio streams · they're big and range requests get weird.
   if (url.hostname === 'cdn.islamic.network') return;
 
-  // API — network first, cache fallback
+  // API · network first, cache fallback
   if (url.hostname === 'api.alquran.cloud') {
     event.respondWith(networkFirst(req));
     return;
   }
 
-  // Google Fonts + jsDelivr (Jameel Noori Nastaleeq webfont) — cache first
+  // Google Fonts + jsDelivr (Jameel Noori Nastaleeq webfont) · cache first
   if (url.hostname === 'fonts.googleapis.com' ||
       url.hostname === 'fonts.gstatic.com' ||
       url.hostname === 'cdn.jsdelivr.net') {
@@ -63,7 +63,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // App shell (same origin) — cache first with background revalidate
+  // App shell (same origin) · cache first with background revalidate
   if (url.origin === self.location.origin) {
     event.respondWith(cacheFirst(req, SHELL, /*revalidate*/ true));
     return;

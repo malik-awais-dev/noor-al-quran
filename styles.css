@@ -1,5 +1,5 @@
     /* ============================================================
-       ARABIC FONT — "AlQuran IndoPak" by QuranWBW (Ayman Siddiqui),
+       ARABIC FONT · "AlQuran IndoPak" by QuranWBW (Ayman Siddiqui),
        distributed by qul.tarteel.ai as "Indopak Nastaleeq" font.
        Matches the classic Taj / Qudratullah printed mushaf look
        (heavy South-Asian naskh). Self-hosted under the font's
@@ -39,7 +39,7 @@
       --arabic-line:   2.1;
     }
 
-    /* Dark theme placeholder — activated in Phase 2 */
+    /* Dark theme placeholder · activated in Phase 2 */
     [data-theme="dark"]{
       --bg:            #0e1613;
       --surface:       #16211d;
@@ -180,7 +180,7 @@ p.verse-translation:not([data-rtl="true"]) {
     }
 
     /* ============================================================
-       HOMEPAGE — SURAH LIST
+       HOMEPAGE · SURAH LIST
        ============================================================ */
     .toolbar{
       display:flex; gap:12px; align-items:center; flex-wrap:wrap;
@@ -551,7 +551,7 @@ p.verse-translation:not([data-rtl="true"]) {
     .empty-state h2{ color:var(--ink); font-size:20px; margin:0 0 8px; }
 
     /* ============================================================
-       AUDIO — per-verse controls + fixed player bar
+       AUDIO · per-verse controls + fixed player bar
        ============================================================ */
     .select-reciter{ max-width:200px; }
 
@@ -1213,7 +1213,7 @@ body.install-banner-open header.site{ top:64px; }
 /* ============================================================
    VERSE READING COMFORT (overrides)
    ------------------------------------------------------------
-   The primary surface in this app is the verse list — tone down
+   The primary surface in this app is the verse list · tone down
    the card chrome, give Arabic breathing room, let the action
    buttons recede when idle, and grow tap targets on touch. All
    rules sit at the end of the stylesheet so they beat the
@@ -1579,4 +1579,245 @@ body.install-banner-open header.site{ top:64px; }
   margin:6px 0 0;
   color:var(--muted); font-size:13px; line-height:1.55;
   font-style:italic;
+}
+
+/* ============================================================
+   DRAWER REDESIGN (overrides)
+   ------------------------------------------------------------
+   Goal: give a first-time reader a drawer that scans in a second.
+   - Wider shell so the controls breathe (380 px vs 360 px).
+   - Fixed header + footer, scrollable body between · the close
+     button and streak chip are always reachable.
+   - Quick actions ("Continue reading", "Bookmarks", "Random")
+     sit at the top as big two-line cards with icon + description.
+   - Each later section carries a small icon next to its label, so
+     users can locate "Reading" or "Jump to" by shape instead of
+     scanning text.
+   - Hairline dividers between sections, gentler spacing throughout.
+   ============================================================ */
+
+.drawer{
+  width:min(380px, 94vw);
+  border-left:1px solid var(--border);
+  box-shadow:-18px 0 42px rgba(0,0,0,.18);
+}
+[data-theme="dark"] .drawer{ box-shadow:-18px 0 42px rgba(0,0,0,.45); }
+
+/* Header: sticky top, centered title, large close affordance */
+.drawer-head{
+  position:sticky; top:0; z-index:2;
+  padding:16px 18px;
+  background:color-mix(in oklab, var(--surface) 96%, transparent);
+  backdrop-filter:saturate(180%) blur(10px);
+  -webkit-backdrop-filter:saturate(180%) blur(10px);
+  border-bottom:1px solid var(--border);
+  display:grid;
+  grid-template-columns:40px 1fr 40px;
+  align-items:center;
+}
+.drawer-head h2{
+  grid-column:2; text-align:center;
+  margin:0; font-size:15px; font-weight:600;
+  letter-spacing:.3px; color:var(--ink);
+}
+.drawer-close-btn{
+  grid-column:1;
+  width:36px; height:36px; border-radius:50%;
+  display:grid; place-items:center;
+  background:transparent; color:var(--muted);
+  border:1px solid var(--border);
+  transition:background .15s ease, color .15s ease, border-color .15s ease;
+  padding:0;
+}
+.drawer-close-btn:hover{
+  background:var(--primary-soft); color:var(--primary); border-color:var(--primary);
+}
+
+.drawer-body{ padding:16px 18px; gap:0; }
+
+/* Section rhythm · softer dividers, consistent whitespace */
+.drawer-section{
+  padding:0 0 18px;
+  margin-bottom:18px;
+  border-bottom:1px solid var(--border);
+}
+.drawer-section:last-of-type{ border-bottom:0; margin-bottom:0; padding-bottom:0; }
+.drawer-section h3{
+  display:flex; align-items:center; gap:8px;
+  margin:0 0 12px;
+  font-size:11px; font-weight:600;
+  text-transform:uppercase; letter-spacing:.9px;
+  color:var(--muted);
+}
+.drawer-section-ico{
+  color:var(--primary); opacity:.85; flex:0 0 auto;
+}
+
+/* Quick-action cards · top of drawer, biggest tap targets */
+.drawer-section-quick{
+  display:flex; flex-direction:column; gap:8px;
+}
+.drawer-action{
+  display:grid;
+  grid-template-columns:40px 1fr auto;
+  align-items:center;
+  gap:12px;
+  padding:12px 14px;
+  background:var(--surface-2);
+  color:var(--ink);
+  border:1px solid transparent;
+  border-radius:14px;
+  text-decoration:none;
+  text-align:left;
+  transition:background .15s ease, border-color .15s ease, transform .1s ease;
+  width:100%;
+}
+.drawer-action:hover{
+  background:var(--primary-soft);
+  border-color:color-mix(in oklab, var(--primary) 25%, transparent);
+  color:var(--ink);
+  text-decoration:none;
+}
+.drawer-action:active{ transform:translateY(1px); }
+.drawer-action-ico{
+  width:40px; height:40px; border-radius:12px;
+  display:grid; place-items:center;
+  background:var(--primary); color:#fff;
+}
+.drawer-action-body{ display:flex; flex-direction:column; min-width:0; }
+.drawer-action-body strong{
+  font-size:14px; font-weight:600; line-height:1.3;
+  color:var(--ink);
+}
+.drawer-action-body small{
+  color:var(--muted); font-size:12px; line-height:1.3;
+  display:block;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.drawer-action-badge{
+  min-width:24px; height:24px; padding:0 8px;
+  display:inline-grid; place-items:center;
+  background:var(--primary); color:#fff;
+  border-radius:999px; font-size:12px; font-weight:700;
+}
+
+/* Form rows (translation dropdown, size sliders, jump-to inputs) */
+.drawer-field{ margin-bottom:12px; }
+.drawer-field:last-child{ margin-bottom:0; }
+.drawer-field > span{
+  display:flex; justify-content:space-between; align-items:center;
+  margin-bottom:8px;
+  font-size:13px; color:var(--muted);
+}
+.drawer-field > span em{ color:var(--primary); font-style:normal; font-weight:600; }
+
+/* Jump-to Page row: input grows, "Go" is pill-sized */
+.drawer-page-row{ display:flex; gap:8px; align-items:center; }
+.drawer-page-row .btn-inline{
+  padding:9px 16px; border-radius:10px;
+  background:var(--primary); color:#fff;
+  font-size:13px; font-weight:600;
+}
+
+/* Reset button: calm, right-aligned feel */
+.drawer-section .btn-secondary{
+  margin-top:14px;
+  padding:8px 14px;
+  font-size:12px;
+}
+
+/* Tools section inherits the compact drawer-link style but with icons */
+.drawer-section .drawer-link{
+  padding:10px 12px;
+  border-radius:10px;
+  font-size:13px;
+}
+.drawer-section .drawer-link + .drawer-link{ margin-top:6px; }
+.drawer-section .drawer-link svg{ flex:0 0 auto; color:var(--muted); }
+.drawer-section .drawer-link:hover svg{ color:var(--primary); }
+.drawer-section .drawer-link .kbd-hint{ margin-left:auto; display:flex; gap:2px; }
+.drawer-section .drawer-link kbd{
+  display:inline-block;
+  padding:1px 6px;
+  background:var(--surface); color:var(--muted);
+  border:1px solid var(--border); border-radius:4px;
+  font-size:11px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+
+/* Footer streak chip · sticks to the bottom, never pushed around */
+.drawer{ display:flex; flex-direction:column; }
+.drawer-foot{
+  display:flex; align-items:center; gap:10px;
+  padding:12px 18px;
+  background:color-mix(in oklab, var(--accent) 10%, var(--surface));
+  border-top:1px solid var(--border);
+  color:var(--ink);
+  font-size:13px;
+}
+.drawer-foot[hidden]{ display:none; }
+.drawer-foot-ico{ color:var(--accent); flex:0 0 auto; }
+.drawer-foot strong{ font-weight:600; }
+.drawer-foot small{ color:var(--muted); font-size:12px; margin-left:auto; }
+
+/* Mobile: full-width-ish drawer, sticky header/footer stay useful */
+@media (max-width: 640px){
+  .drawer{ width:min(380px, 100vw); }
+  .drawer-body{ padding:14px 14px; }
+  .drawer-section{ padding-bottom:16px; margin-bottom:16px; }
+  .drawer-action{ grid-template-columns:36px 1fr auto; gap:10px; padding:11px 12px; }
+  .drawer-action-ico{ width:36px; height:36px; border-radius:10px; }
+}
+
+/* ============================================================
+   CONTINUE READING CARD · small-screen fix
+   ------------------------------------------------------------
+   On narrow viewports the original layout squeezed the surah
+   title against the Resume button and the dismiss X. Stack the
+   actions onto their own row below ~560 px and let the title
+   wrap. Also give the Resume button stronger standalone contrast
+   for themes where --primary is light (e.g. Indigo dark mode).
+   ============================================================ */
+.continue-card{ flex-wrap:wrap; column-gap:14px; row-gap:10px; }
+.continue-card .cr-body{ flex:1 1 180px; }
+.continue-card strong{ white-space:normal; line-height:1.3; }
+.continue-card .cr-actions{ margin-left:auto; }
+.continue-card a.btn-inline{
+  background:var(--primary); color:#fff;
+  padding:9px 18px; border-radius:10px;
+  font-weight:600; font-size:14px;
+  border:1px solid color-mix(in oklab, var(--primary) 70%, #000);
+  box-shadow:0 1px 2px rgba(0,0,0,.15);
+}
+.continue-card a.btn-inline:hover{ filter:brightness(1.05); }
+
+@media (max-width: 560px){
+  .continue-card{
+    padding:14px 14px;
+    column-gap:12px;
+    row-gap:12px;
+    align-items:center;
+  }
+  .continue-card .cr-icon{
+    width:40px; height:40px;
+    border-radius:10px;
+    order:1;
+  }
+  /* Icon + text stay side by side on the first row; actions fill the row below. */
+  .continue-card .cr-body{
+    flex:1 1 auto; min-width:0;
+    order:2;
+  }
+  .continue-card .cr-actions{
+    order:3;
+    margin-left:0;
+    width:100%;
+    gap:8px;
+  }
+  .continue-card a.btn-inline{
+    flex:1; text-align:center;
+    padding:11px 16px;
+  }
+  .continue-card .cr-dismiss{ flex:0 0 40px; width:40px; height:40px; }
+  .continue-card strong{ font-size:15px; }
+  .continue-card small{ font-size:11px; }
 }
