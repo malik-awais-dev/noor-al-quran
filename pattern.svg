@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Noor al-Quran — decorative background tile.
+  Mughal/Persian floral textile motif in three stacked bands, tileable
+  horizontally and vertically on a 240 x 240 grid. Shapes are painted
+  solid black so the file can be used as a CSS mask-image; the actual
+  on-screen color comes from background-color on the masked element.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"
+     width="240" height="240" preserveAspectRatio="xMidYMid meet">
+  <g fill="#000" stroke="#000"
+     stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+
+    <!-- ===== BAND 1 (y 10-90): palmette crowns + flourishes ===== -->
+    <g fill="none">
+      <!-- Palmette at x=60 -->
+      <path d="M 60 58 Q 40 42 42 22 Q 50 12 60 17 Q 70 12 78 22 Q 80 42 60 58 Z"/>
+      <path d="M 60 52 Q 48 42 50 27 Q 60 24 70 27 Q 72 42 60 52"/>
+      <path d="M 60 17 L 60 58"/>
+      <path d="M 40 61 Q 50 73 60 63 Q 70 73 80 61"/>
+      <!-- Palmette at x=180 -->
+      <path d="M 180 58 Q 160 42 162 22 Q 170 12 180 17 Q 190 12 198 22 Q 200 42 180 58 Z"/>
+      <path d="M 180 52 Q 168 42 170 27 Q 180 24 190 27 Q 192 42 180 52"/>
+      <path d="M 180 17 L 180 58"/>
+      <path d="M 160 61 Q 170 73 180 63 Q 190 73 200 61"/>
+      <!-- Side arches at tile seams (x=0, x=240) -->
+      <path d="M 0 38 Q 10 26 22 38"/>
+      <path d="M 218 38 Q 230 26 240 38"/>
+      <!-- Central rosette at x=120 -->
+      <path d="M 110 30 Q 120 18 130 30"/>
+      <path d="M 110 42 Q 120 54 130 42"/>
+      <path d="M 108 36 L 132 36"/>
+    </g>
+    <!-- Dots -->
+    <circle cx="60"  cy="32" r="1.6"/>
+    <circle cx="180" cy="32" r="1.6"/>
+    <circle cx="120" cy="36" r="1.4"/>
+    <circle cx="11"  cy="38" r="0.9"/>
+    <circle cx="229" cy="38" r="0.9"/>
+
+    <!-- Horizontal vine divider (tileable at y=85) -->
+    <g fill="none">
+      <path d="M 0 85 Q 30 75 60 85 T 120 85 T 180 85 T 240 85"/>
+    </g>
+    <circle cx="30" cy="80" r="0.9"/>
+    <circle cx="90" cy="80" r="0.9"/>
+    <circle cx="150" cy="80" r="0.9"/>
+    <circle cx="210" cy="80" r="0.9"/>
+
+    <!-- ===== BAND 2 (y 95-170): paisley pairs + pomegranate blobs ===== -->
+    <g fill="none">
+      <!-- Center paisley pair at x=120 -->
+      <path d="M 102 150 Q 86 130 102 112 Q 122 116 128 130 Q 128 156 102 150 Z"/>
+      <path d="M 138 150 Q 154 130 138 112 Q 118 116 112 130 Q 112 156 138 150 Z"/>
+      <!-- Satellite paisleys at tile seams (x=0 / x=240 — two halves) -->
+      <path d="M -18 150 Q -34 130 -18 112 Q 2 116 8 130 Q 8 156 -18 150 Z"/>
+      <path d="M 18 150 Q 34 130 18 112 Q -2 116 -8 130 Q -8 156 18 150 Z"/>
+      <path d="M 222 150 Q 206 130 222 112 Q 242 116 248 130 Q 248 156 222 150 Z"/>
+      <path d="M 258 150 Q 274 130 258 112 Q 238 116 232 130 Q 232 156 258 150 Z"/>
+      <!-- Pomegranate blobs between paisleys -->
+      <path d="M 60 135 Q 52 125 60 115 Q 68 125 60 135 Z"/>
+      <path d="M 180 135 Q 172 125 180 115 Q 188 125 180 135 Z"/>
+    </g>
+    <!-- Dot clusters inside paisleys -->
+    <circle cx="116" cy="125" r="1"/>
+    <circle cx="124" cy="125" r="1"/>
+    <circle cx="60" cy="125" r="1"/>
+    <circle cx="180" cy="125" r="1"/>
+
+    <!-- Horizontal vine divider (tileable at y=175) -->
+    <g fill="none">
+      <path d="M 0 175 Q 30 185 60 175 T 120 175 T 180 175 T 240 175"/>
+    </g>
+
+    <!-- ===== BAND 3 (y 180-235): crowned dot-crescents ===== -->
+    <g fill="none">
+      <!-- Central crown at x=120 -->
+      <path d="M 100 215 Q 120 195 140 215"/>
+      <path d="M 106 215 Q 120 202 134 215"/>
+      <path d="M 120 202 L 120 188"/>
+      <!-- Side arches at x=40 and x=200 -->
+      <path d="M 22 222 Q 40 208 58 222"/>
+      <path d="M 182 222 Q 200 208 218 222"/>
+      <!-- Tile-seam half-arches -->
+      <path d="M -12 222 Q 0 212 12 222"/>
+      <path d="M 228 222 Q 240 212 252 222"/>
+    </g>
+    <!-- Dot clusters -->
+    <circle cx="120" cy="188" r="1.5"/>
+    <circle cx="117" cy="222" r="1"/>
+    <circle cx="120" cy="225" r="1.2"/>
+    <circle cx="123" cy="222" r="1"/>
+    <circle cx="40" cy="214" r="1.1"/>
+    <circle cx="200" cy="214" r="1.1"/>
+    <circle cx="0" cy="217" r="0.8"/>
+    <circle cx="240" cy="217" r="0.8"/>
+  </g>
+</svg>

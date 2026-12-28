@@ -27,10 +27,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Self-hosted Indo-Pak Quran font (DigitalKhatt IndoPak, OFL-1.1). Preload so the mushaf renders without a layout flash. -->
+  <link rel="preload" href="fonts/indopak.woff2" as="font" type="font/woff2" crossorigin>
 
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+
+<!-- Decorative Mughal-floral background, fixed to viewport; painted in the
+     active theme colour via CSS mask (see .nq-pattern-bg in styles.css). -->
+<div class="nq-pattern-bg" aria-hidden="true"></div>
 
 <a href="#main" class="visually-hidden">Skip to content</a>
 

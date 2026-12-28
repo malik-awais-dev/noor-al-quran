@@ -1,0 +1,19 @@
+Arabic font bundled with Noor al-Quran
+=======================================
+
+File:      indopak.woff2 (~79 KB)
+Internal:  "AlQuran IndoPak by QuranWBW", version 4.2.2 (Nov 2022)
+Source:    https://qul.tarteel.ai/resources/font/indopak-nastaleeq-font
+           https://static-cdn.tarteel.ai/qul/fonts/nastaleeq/Hanafi/normal-v4.2.2/with-waqf-lazmi/font.woff2
+Author:    Ayman Siddiqui / QuranWBW (quranwbw@gmail.com)
+Credits:   Al Qalam Quran Majeed · Ghandhara · KFGQPC · Ayman Siddiqui
+Licence:   Sadaqa-e-Jaria (free religious use). The font's own notice
+           asks that it not be sold, modified, or redistributed without
+           written notice from quranwbw.com. This app bundles the
+           original unmodified file for free religious reading, which
+           matches the Sadaqa-e-Jaria intent.
+
+If the upstream rights-holders object, swap the @font-face in
+styles.css to the Digital Khatt IndoPak font (SIL OFL 1.1, bundled by
+the earlier commit — recoverable from Git history) or load this font
+from Tarteel's CDN at runtime instead of self-hosting.

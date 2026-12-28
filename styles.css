@@ -1,4 +1,22 @@
     /* ============================================================
+       ARABIC FONT — "AlQuran IndoPak" by QuranWBW (Ayman Siddiqui),
+       distributed by qul.tarteel.ai as "Indopak Nastaleeq" font.
+       Matches the classic Taj / Qudratullah printed mushaf look
+       (heavy South-Asian naskh). Self-hosted under the font's
+       Sadaqa-e-Jaria (free religious use) terms; see fonts/NOTICE.txt
+       for the full attribution and licence note.
+       Falls back to Amiri Quran → Amiri → system serif so the page is
+       legible while the webfont is loading or if it fails to load.
+       ============================================================ */
+    @font-face{
+      font-family:'IndoPak';
+      src:url('./fonts/indopak.woff2') format('woff2');
+      font-weight:400;
+      font-style:normal;
+      font-display:swap;
+    }
+
+    /* ============================================================
        THEME TOKENS
        Change these CSS variables to re-skin the whole site.
        ============================================================ */
@@ -17,8 +35,8 @@
       --radius:        14px;
       --radius-sm:     10px;
       --max:           1120px;
-      --arabic-size:   32px;
-      --arabic-line:   2.2;
+      --arabic-size:   38px;
+      --arabic-line:   2.1;
     }
 
     /* Dark theme placeholder — activated in Phase 2 */
@@ -41,10 +59,12 @@
        ============================================================ */
     *,*::before,*::after{ box-sizing:border-box; }
     html,body{ margin:0; padding:0; }
-    html{ scroll-behavior:smooth; }
+    /* Base colour lives on <html> so the fixed .nq-pattern-bg layer
+       (z-index:-1) can paint between the page background and content. */
+    html{ scroll-behavior:smooth; background:var(--bg); }
     body{
       font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-      background:var(--bg);
+      background:transparent;
       color:var(--ink);
       line-height:1.65;
       font-size:16px;
@@ -144,7 +164,7 @@ p.verse-translation:not([data-rtl="true"]) {
     }
     .hero > *{ position:relative; }
     .bismillah{
-      font-family:'Amiri Quran','Amiri',serif;
+      font-family:'IndoPak','Amiri Quran','Amiri',serif;
       font-size:40px;
       color:var(--primary);
       margin:0 0 18px;
@@ -226,7 +246,7 @@ p.verse-translation:not([data-rtl="true"]) {
     .surah-name-en{ font-weight:600; font-size:16px; margin:0 0 3px; }
     .surah-meta{ color:var(--muted); font-size:13px; margin:0; }
     .surah-name-ar{
-      font-family:'Amiri Quran','Amiri',serif;
+      font-family:'IndoPak','Amiri Quran','Amiri',serif;
       font-size:24px; color:var(--primary);
       direction:rtl; line-height:1;
       flex-shrink:0;
@@ -255,7 +275,7 @@ p.verse-translation:not([data-rtl="true"]) {
     }
     .surah-header > *{ position:relative; }
     .surah-header .name-ar{
-      font-family:'Amiri Quran','Amiri',serif;
+      font-family:'IndoPak','Amiri Quran','Amiri',serif;
       font-size:44px; color:var(--primary); margin:0 0 6px;
       direction:rtl; line-height:1.3;
     }
@@ -268,7 +288,7 @@ p.verse-translation:not([data-rtl="true"]) {
 
     .bismillah-block{
       text-align:center;
-      font-family:'Amiri Quran','Amiri',serif;
+      font-family:'IndoPak','Amiri Quran','Amiri',serif;
       font-size:34px; color:var(--primary);
       padding:22px; margin-bottom:20px;
       direction:rtl; line-height:1.4;
@@ -293,7 +313,7 @@ p.verse-translation:not([data-rtl="true"]) {
       font-size:13px; font-weight:700;
     }
     .verse-arabic{
-      font-family:'Amiri Quran','Amiri',serif;
+      font-family:'IndoPak','Amiri Quran','Amiri',serif;
       font-size:var(--arabic-size);
       line-height:var(--arabic-line);
       direction:rtl; text-align:right;
@@ -516,7 +536,7 @@ p.verse-translation:not([data-rtl="true"]) {
       padding-bottom:8px; border-bottom:1px solid var(--border);
     }
     .section-heading .name-ar{
-      font-family:'Amiri Quran','Amiri',serif; font-size:22px; margin-left:auto;
+      font-family:'IndoPak','Amiri Quran','Amiri',serif; font-size:22px; margin-left:auto;
       direction:rtl;
     }
     .verse-ref-inline{
@@ -737,7 +757,7 @@ p.verse-translation:not([data-rtl="true"]) {
        RESPONSIVE
        ============================================================ */
     @media (max-width: 640px){
-      :root{ --arabic-size:26px; --arabic-line:2; }
+      :root{ --arabic-size:30px; --arabic-line:2; }
       .hero{ padding:36px 20px 20px; }
       .hero h1{ font-size:26px; }
       .bismillah{ font-size:30px; }
@@ -789,7 +809,7 @@ p.verse-translation:not([data-rtl="true"]) {
   margin-bottom:18px;
 }
 .vod-arabic{
-  font-family:'Amiri Quran','Amiri',serif;
+  font-family:'IndoPak','Amiri Quran','Amiri',serif;
   font-size:clamp(24px, 3.6vw, 34px);
   line-height:2;
   text-align:right; direction:rtl;
@@ -995,7 +1015,7 @@ body.audio-open .toast{ bottom:96px; }
 .cp-title{ font-weight:600; font-size:14px; color:var(--ink); }
 .cp-sub{ font-size:12px; color:var(--muted); margin-top:2px; }
 .cp-ar{
-  font-family:'Amiri Quran','Amiri',serif;
+  font-family:'IndoPak','Amiri Quran','Amiri',serif;
   font-size:22px; line-height:1;
   color:var(--muted);
   flex-shrink:0;
@@ -1109,7 +1129,7 @@ kbd{
   display:flex; align-items:center; gap:12px;
   padding:10px 14px;
   padding-top: calc(10px + env(safe-area-inset-top, 0px));
-  background:linear-gradient(135deg, #0f5132 0%, #145c3b 100%);
+  background:linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
   color:#fff;
   box-shadow:0 4px 18px rgba(0,0,0,.18);
   transform:translateY(-110%);
@@ -1126,12 +1146,12 @@ kbd{
 .install-banner-text small{ display:block; font-size:12px; opacity:.85; margin-top:2px; }
 .install-banner-actions{ display:flex; align-items:center; gap:6px; flex-shrink:0; }
 .install-btn{
-  background:#b58a3b; color:#fff; border:0;
+  background:#fff; color:var(--primary); border:0;
   padding:8px 14px; border-radius:8px;
   font-weight:600; font-size:13px; cursor:pointer;
   transition:background .15s;
 }
-.install-btn:hover{ background:#c9994a; }
+.install-btn:hover{ filter:brightness(1.1); }
 .install-dismiss{
   background:transparent; border:0; color:#fff; opacity:.8;
   width:32px; height:32px; display:grid; place-items:center;
@@ -1189,3 +1209,25 @@ body.install-banner-open header.site{ top:64px; }
   .offline-progress{ bottom:76px; right:12px; left:12px; width:auto; }
   body.audio-open .offline-progress{ bottom:150px; }
 }
+
+/* ============================================================
+   DECORATIVE PATTERN BACKGROUND
+   ------------------------------------------------------------
+   Fixed, Mughal-floral tile painted in the active theme colour.
+   Implemented with CSS masking so the shape comes from pattern.svg
+   and the colour comes from --primary; it therefore recolours
+   automatically when the user switches themes (Green/Indigo/Rose/
+   Plum) or toggles light/dark. The opacity is deliberately low so
+   the text stays easy to read while reciting.
+   ============================================================ */
+.nq-pattern-bg{
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background-color:var(--primary);
+  -webkit-mask: url('./pattern.svg') center / 240px 240px repeat;
+          mask: url('./pattern.svg') center / 240px 240px repeat;
+  opacity:0.07;
+}
+[data-theme="dark"] .nq-pattern-bg{ opacity:0.10; }
