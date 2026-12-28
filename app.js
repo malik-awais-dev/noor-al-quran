@@ -28,17 +28,17 @@
 
     // Curated translation list. `rtl:true` = language written right-to-left.
     TRANSLATIONS: [
-      { id:'en.sahih',      name:'English — Saheeh International',        lang:'English' },
-      { id:'en.pickthall',  name:'English — Pickthall',                   lang:'English' },
-      { id:'en.yusufali',   name:'English — Yusuf Ali',                   lang:'English' },
-      { id:'ur.jalandhry',  name:'Urdu — Fateh Muhammad Jalandhry',       lang:'Urdu',    rtl:true },
-      { id:'ur.junagarhi',  name:'Urdu — Muhammad Junagarhi',             lang:'Urdu',    rtl:true },
-      { id:'ur.ahmedali',   name:'Urdu — Ahmed Ali',                      lang:'Urdu',    rtl:true },
-      { id:'fr.hamidullah', name:'French — Muhammad Hamidullah',          lang:'French' },
-      { id:'tr.diyanet',    name:'Turkish — Diyanet İşleri',              lang:'Turkish' },
-      { id:'id.indonesian', name:'Indonesian — Kementerian Agama',        lang:'Indonesian' },
-      { id:'es.cortes',     name:'Spanish — Julio Cortés',                lang:'Spanish' },
-      { id:'de.bubenheim',  name:'German — Bubenheim & Elyas',            lang:'German' },
+      { id:'en.sahih',      name:'English · Saheeh International',        lang:'English' },
+      { id:'en.pickthall',  name:'English · Pickthall',                   lang:'English' },
+      { id:'en.yusufali',   name:'English · Yusuf Ali',                   lang:'English' },
+      { id:'ur.jalandhry',  name:'Urdu · Fateh Muhammad Jalandhry',       lang:'Urdu',    rtl:true },
+      { id:'ur.junagarhi',  name:'Urdu · Muhammad Junagarhi',             lang:'Urdu',    rtl:true },
+      { id:'ur.ahmedali',   name:'Urdu · Ahmed Ali',                      lang:'Urdu',    rtl:true },
+      { id:'fr.hamidullah', name:'French · Muhammad Hamidullah',          lang:'French' },
+      { id:'tr.diyanet',    name:'Turkish · Diyanet İşleri',              lang:'Turkish' },
+      { id:'id.indonesian', name:'Indonesian · Kementerian Agama',        lang:'Indonesian' },
+      { id:'es.cortes',     name:'Spanish · Julio Cortés',                lang:'Spanish' },
+      { id:'de.bubenheim',  name:'German · Bubenheim & Elyas',            lang:'German' },
     ],
   };
 
@@ -50,7 +50,7 @@
     reciter:     localStorage.getItem('nq:reciter')     || CONFIG.DEFAULT_RECITER,
     speed:       parseFloat(localStorage.getItem('nq:speed')) || 1,
     surahs: null,          // cached list of 114 surahs (metadata only)
-    currentSurah: null,    // { id, ayahs } — set when a surah view renders (used by audio)
+    currentSurah: null,    // { id, ayahs } · set when a surah view renders (used by audio)
     filterText: '',
     filterType: 'all',     // 'all' | 'meccan' | 'medinan'
     autoplay:      localStorage.getItem('nq:autoplay') === 'true',
@@ -104,7 +104,7 @@
   const BISMILLAH_RE = (() => {
     // Character class for any Arabic diacritic / mark / tatweel
     const M = '[\\u064B-\\u065F\\u0670\\u0640\\u06D6-\\u06ED\\u0610-\\u061A]*';
-    // Bismillah base letters (alef can appear as ا or ٱ — Alef Wasla)
+    // Bismillah base letters (alef can appear as ا or ٱ · Alef Wasla)
     const pattern =
       '^\\s*' +
       'ب' + M + 'س' + M + 'م' + M + '\\s*' +
@@ -129,7 +129,7 @@
     if (description) set('meta[property="og:description"]', description);
   }
 
-  // Absolute deep link to a specific verse — used by Share.
+  // Absolute deep link to a specific verse · used by Share.
   function verseUrl(surahId, numberInSurah){
     return location.origin + location.pathname + '#/surah/' + surahId + '/verse/' + numberInSurah;
   }
@@ -170,7 +170,7 @@
       try{
         localStorage.setItem(CONFIG.CACHE_PREFIX + key, JSON.stringify({ t:Date.now(), v:value }));
       } catch(e){
-        // Storage full — clear our stuff and retry once.
+        // Storage full · clear our stuff and retry once.
         Cache.purge();
         try{ localStorage.setItem(CONFIG.CACHE_PREFIX + key, JSON.stringify({ t:Date.now(), v:value })); } catch(_){}
       }
@@ -263,7 +263,7 @@
     formatText(entry){
       const parts = [entry.arabic];
       if (entry.translation) parts.push('', entry.translation);
-      parts.push('', `— ${entry.surahName} (${entry.surahId}:${entry.numberInSurah})`, verseUrl(entry.surahId, entry.numberInSurah));
+      parts.push('', `· ${entry.surahName} (${entry.surahId}:${entry.numberInSurah})`, verseUrl(entry.surahId, entry.numberInSurah));
       return parts.join('\n');
     },
     async native(entry){
@@ -273,7 +273,7 @@
           text:  this.formatText(entry),
           url:   verseUrl(entry.surahId, entry.numberInSurah),
         });
-      } catch(_){ /* user cancelled — ignore */ }
+      } catch(_){ /* user cancelled · ignore */ }
     },
     async copyText(entry){
       try{ await navigator.clipboard.writeText(this.formatText(entry)); Toast.show('Verse copied'); }
@@ -379,7 +379,8 @@
     const route = Router.parse();
     let active = 'home';
     if (route.name === 'bookmarks') active = 'bookmarks';
-    // "Resume" tab isn't a route — it's only "active" when we're on a surah that matches lastRead
+    if (route.name === 'duas')      active = 'duas';
+    // "Resume" tab isn't a route · it's only "active" when we're on a surah that matches lastRead
     const last = LastRead.get();
     if (route.name === 'surah' && last && route.id === last.surahId){
       active = 'continue';
@@ -414,7 +415,7 @@
   //     (survives a break, so the user can see their personal best even
   //     after a dropped day)
   //   Current streak = consecutive days ending today (or yesterday if
-  //   today isn't marked yet — that day is still "active").
+  //   today isn't marked yet · that day is still "active").
   // ==========================================================
   const Streak = {
     KEY:      'nq:readDays',
@@ -687,7 +688,7 @@
   };
 
   // Track the verse currently in the middle of the viewport while reading a surah.
-  // Uses IntersectionObserver with an inset root margin — a verse is "current"
+  // Uses IntersectionObserver with an inset root margin · a verse is "current"
   // when it's inside the middle 40% band of the viewport.
   //
   // Progress is monotonic *within a surah*: scrolling back up to re-read an
@@ -874,7 +875,7 @@
         $('#abSub').textContent   = reciterById(state.reciter).name;
       }
 
-      // Verse highlights — clear all, then mark current if visible
+      // Verse highlights · clear all, then mark current if visible
       $$('.verse.playing').forEach(el => el.classList.remove('playing'));
       $$('.verse.loading').forEach(el => el.classList.remove('loading'));
       if (active){
@@ -938,6 +939,7 @@
       if (parts[0] === 'juz'       && parts[1]) return { name:'juz',   id: parseInt(parts[1], 10) };
       if (parts[0] === 'page'      && parts[1]) return { name:'page',  id: parseInt(parts[1], 10) };
       if (parts[0] === 'bookmarks')             return { name:'bookmarks' };
+      if (parts[0] === 'duas')                  return { name:'duas' };
       return { name:'home' };
     },
     navigate(hash){ location.hash = hash; },
@@ -973,7 +975,7 @@
   // -----  HOME  -----
   async function renderHome(){
     setDocumentMeta(
-      'Noor al-Quran — Read the Holy Quran',
+      'Noor al-Quran · Read the Holy Quran',
       'Read the Holy Quran online with beautiful Arabic text, translations in your language, and world-class recitations.'
     );
 
@@ -1006,7 +1008,10 @@
       wrap.appendChild(continueCard(last));
     }
 
-    // Verse of the Day — async; skeleton first, then real card
+    // Today's adhkar teaser · picks morning or evening based on local time.
+    wrap.appendChild(adhkarTeaserCard());
+
+    // Verse of the Day · async; skeleton first, then real card
     const vodSlot = el('div', {});
     vodSlot.appendChild(el('div', { class:'vod-skeleton' }));
     wrap.appendChild(vodSlot);
@@ -1125,7 +1130,7 @@
       '</div>';
     const body = el('div', { class:'cr-body' },
       el('small', {}, 'Continue reading'),
-      el('strong', {}, `${last.surahName} — verse ${last.numberInSurah}`),
+      el('strong', {}, `${last.surahName} · verse ${last.numberInSurah}`),
     );
     const actions = el('div', { class:'cr-actions' },
       el('a', { class:'btn-inline', href:`#/surah/${last.surahId}/verse/${last.numberInSurah}` }, 'Resume'),
@@ -1143,6 +1148,29 @@
     card.appendChild(body);
     card.appendChild(actions);
     return card;
+  }
+
+  // Compact teaser on the home page that links into the /duas view and
+  // adapts its icon + copy to the local time of day.
+  function adhkarTeaserCard(){
+    const period = Adhkar.autoPeriod();
+    const isMorning = period === 'morning';
+    const ico = isMorning
+      ? '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>'
+      : '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    const link = el('a', {
+      class: 'home-adhkar-card' + (isMorning ? ' morning' : ' evening'),
+      href: '#/duas',
+      'aria-label': `${isMorning ? 'Morning' : 'Evening'} adhkar`,
+    });
+    link.innerHTML = `
+      <span class="hac-ico" aria-hidden="true">${ico}</span>
+      <span class="hac-body">
+        <span class="hac-title">${isMorning ? 'Morning adhkar' : 'Evening adhkar'}</span>
+        <span class="hac-sub">24 duas from Hisn al-Muslim · tap to read</span>
+      </span>
+      <span class="hac-arrow" aria-hidden="true">→</span>`;
+    return link;
   }
 
   // Navigate to a randomly-selected surah (1..114). Loads the list if needed.
@@ -1239,8 +1267,8 @@
     const isRTL = !!trInfo.rtl;
 
     setDocumentMeta(
-      `${surahMeta.englishName} (${surahMeta.name}) · Surah ${surahMeta.number} — Noor al-Quran`,
-      `Read Surah ${surahMeta.englishName} — ${surahMeta.englishNameTranslation}. ${surahMeta.numberOfAyahs} verses. ${surahMeta.revelationType}. Arabic text with translation and recitation.`
+      `${surahMeta.englishName} (${surahMeta.name}) · Surah ${surahMeta.number} · Noor al-Quran`,
+      `Read Surah ${surahMeta.englishName} · ${surahMeta.englishNameTranslation}. ${surahMeta.numberOfAyahs} verses. ${surahMeta.revelationType}. Arabic text with translation and recitation.`
     );
 
     // Ensure surah list is loaded (for prev/next names)
@@ -1275,7 +1303,7 @@
 
     wrap.appendChild(el('header', { class:'surah-header' },
       el('div', { class:'name-ar' }, surahMeta.name),
-      el('h1', {}, `${surahMeta.englishName} — ${surahMeta.englishNameTranslation}`),
+      el('h1', {}, `${surahMeta.englishName} · ${surahMeta.englishNameTranslation}`),
       el('p', { class:'meta' },
         el('span', {}, `Surah ${surahMeta.number}`),
         el('span', { class:'dot' }),
@@ -1322,7 +1350,7 @@
         el('div', {}, el('small', {}, 'Previous'), el('strong', {}, prev.englishName)),
       ));
     } else {
-      nav.appendChild(el('div', { class:'nav-btn disabled' }, el('span',{},'—'), el('div',{}, el('small',{},'Start'), el('strong',{},''))));
+      nav.appendChild(el('div', { class:'nav-btn disabled' }, el('span',{},'·'), el('div',{}, el('small',{},'Start'), el('strong',{},''))));
     }
     if (next){
       nav.appendChild(el('a', { class:'nav-btn next', href:`#/surah/${next.number}` },
@@ -1332,7 +1360,7 @@
     }
     wrap.appendChild(nav);
 
-    // If arriving via #/surah/{id}/verse/{n} — scroll to that verse and flash it.
+    // If arriving via #/surah/{id}/verse/{n} · scroll to that verse and flash it.
     // Otherwise scroll to top.
     //
     // Arabic (Amiri Quran) and Urdu (Noto Nastaliq) webfonts load async and cause a
@@ -1409,7 +1437,7 @@
       bmBtn.setAttribute('aria-label', on ? 'Remove bookmark' : 'Bookmark this verse');
     });
 
-    // Share button — opens the popover with copy/link/WhatsApp/X/native
+    // Share button · opens the popover with copy/link/WhatsApp/X/native
     const shareBtn = el('button', {
       class:'verse-share-btn', type:'button',
       'aria-label':`Share verse ${ayah.numberInSurah}`, title:'Share verse',
@@ -1447,7 +1475,7 @@
         lang: trInfo.id.split('.')[0],
         dir: isRTL ? 'rtl' : 'ltr',
       }, trAyah.text);
-      p.appendChild(el('small', { class:'verse-translator' }, `— ${trInfo.name}`));
+      p.appendChild(el('small', { class:'verse-translator' }, `· ${trInfo.name}`));
       card.appendChild(p);
     }
     return card;
@@ -1455,7 +1483,7 @@
 
   // -----  BOOKMARKS  -----
   function renderBookmarks(){
-    setDocumentMeta('Bookmarks — Noor al-Quran', 'Your saved verses from the Holy Quran.');
+    setDocumentMeta('Bookmarks · Noor al-Quran', 'Your saved verses from the Holy Quran.');
     main.innerHTML = '';
     const wrap = el('div', { class:'container' });
     main.appendChild(wrap);
@@ -1516,6 +1544,130 @@
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
+  // ==========================================================
+  // ADHKAR (daily morning / evening remembrance)
+  //   Hisn al-Muslim, chapter "Words of remembrance for morning
+  //   and evening". The same set of 24 items is recited after
+  //   Fajr (morning) and after Asr (evening). We pick a label
+  //   based on local time with a simple noon cut-off; the user
+  //   can flip to the other period with a single button.
+  // ==========================================================
+  const Adhkar = {
+    _cache: null,
+    async load(){
+      if (this._cache) return this._cache;
+      try {
+        const r = await fetch('./data/adhkar.json');
+        if (!r.ok) throw new Error('Failed to load adhkar');
+        this._cache = await r.json();
+        return this._cache;
+      } catch(err){
+        this._cache = null;
+        throw err;
+      }
+    },
+    // Morning before 12:00 local; evening from 12:00 onwards. The user
+    // can override with a manual pick stored per-navigation (not persisted).
+    autoPeriod(){
+      return new Date().getHours() < 12 ? 'morning' : 'evening';
+    },
+  };
+
+  let _duasPeriodOverride = null;   // 'morning' | 'evening' | null (follow clock)
+
+  async function renderDuas(){
+    setDocumentMeta(
+      'Daily Duas · Morning & Evening Adhkar · Noor al-Quran',
+      'Morning and evening remembrance from Hisn al-Muslim (Fortress of the Muslim). Auto-selects the right set based on the time of day.'
+    );
+    main.innerHTML = '';
+    const wrap = el('div', { class:'container adhkar-page' });
+    main.appendChild(wrap);
+
+    wrap.appendChild(el('nav', { class:'breadcrumb', 'aria-label':'Breadcrumb' },
+      el('a', { href:'#/' }, '← Home'),
+    ));
+
+    const period = _duasPeriodOverride || Adhkar.autoPeriod();
+    const isMorning = period === 'morning';
+    const periodLabel  = isMorning ? 'Morning adhkar' : 'Evening adhkar';
+    const periodArabic = isMorning ? 'أَذْكَارُ الصَّبَاحِ' : 'أَذْكَارُ المَسَاءِ';
+    const periodSub    = isMorning
+      ? 'Recited between Fajr and sunrise (or any time in the morning).'
+      : 'Recited between Asr and Maghrib (or any time in the evening).';
+    const sunIcon  = '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
+    const moonIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+    const header = el('header', { class:`adhkar-header adhkar-${period}` });
+    header.innerHTML = `
+      <div class="adhkar-period-ico">${isMorning ? sunIcon : moonIcon}</div>
+      <div class="adhkar-period-body">
+        <h1>${periodLabel}</h1>
+        <p class="adhkar-period-ar" lang="ar" dir="rtl">${periodArabic}</p>
+        <p class="adhkar-period-sub">${periodSub}</p>
+      </div>`;
+    wrap.appendChild(header);
+
+    // Period switcher (flip to the other set manually).
+    const switcher = el('div', { class:'adhkar-switcher' });
+    switcher.appendChild(el('button', {
+      class: 'adhkar-switch-btn' + (isMorning ? ' active' : ''),
+      type: 'button',
+      'aria-pressed': String(isMorning),
+    }, 'Morning'));
+    switcher.appendChild(el('button', {
+      class: 'adhkar-switch-btn' + (!isMorning ? ' active' : ''),
+      type: 'button',
+      'aria-pressed': String(!isMorning),
+    }, 'Evening'));
+    switcher.children[0].addEventListener('click', () => { _duasPeriodOverride = 'morning'; renderDuas(); });
+    switcher.children[1].addEventListener('click', () => { _duasPeriodOverride = 'evening'; renderDuas(); });
+    wrap.appendChild(switcher);
+
+    // Load + render items
+    let data;
+    try { data = await Adhkar.load(); }
+    catch(err){ showError(err, () => renderDuas()); return; }
+
+    // Each item carries morning/evening flags (most are both). Show only those
+    // marked for the current period, numbered in a fresh 1..n sequence.
+    const periodItems = data.items.filter(it => isMorning ? it.morning : it.evening);
+
+    wrap.appendChild(el('p', { class:'adhkar-source' },
+      `Source: ${data.source}`
+    ));
+
+    const list = el('div', { class:'adhkar-list' });
+    periodItems.forEach((item, i) => {
+      const card = el('article', { class:'adhkar-card' });
+      const repeatBadge = (item.repeat && item.repeat > 1)
+        ? `<span class="adhkar-repeat" title="Recite this many times">× ${item.repeat}</span>` : '';
+      const refBlock = (item.reference_ur || item.reference_en)
+        ? `<p class="adhkar-ref">${escapeHtml(item.reference_ur || item.reference_en)}</p>` : '';
+      const virtueBlock = (item.virtue_ur || item.virtue_en)
+        ? `<details class="adhkar-virtue">
+             <summary>Virtue · فضیلت</summary>
+             ${item.virtue_ur ? `<p lang="ur" dir="rtl" class="adhkar-virtue-ur">${escapeHtml(item.virtue_ur)}</p>` : ''}
+             ${item.virtue_en ? `<p class="adhkar-virtue-en">${escapeHtml(item.virtue_en)}</p>` : ''}
+           </details>` : '';
+      card.innerHTML = `
+        <header class="adhkar-card-head">
+          <span class="adhkar-num">${i + 1}</span>
+          <span class="adhkar-count">of ${periodItems.length}</span>
+          ${repeatBadge}
+        </header>
+        <p class="adhkar-ar" lang="ar" dir="rtl">${escapeHtml(item.ar)}</p>
+        ${item.ur ? `<p class="adhkar-ur" lang="ur" dir="rtl">${escapeHtml(item.ur)}</p>` : ''}
+        ${item.en ? `<p class="adhkar-en">${escapeHtml(item.en)}</p>` : ''}
+        ${refBlock}
+        ${virtueBlock}`;
+      list.appendChild(card);
+    });
+    wrap.appendChild(list);
+
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
   // -----  JUZ / PAGE (shared renderer)  -----
   async function renderJuz(id){  return _renderRange('juz',  id); }
   async function renderPage(id){ return _renderRange('page', id); }
@@ -1527,7 +1679,7 @@
       return;
     }
     const label = kind === 'juz' ? `Juz ${id}` : `Page ${id}`;
-    setDocumentMeta(`${label} — Noor al-Quran`, `Read ${label} of the Holy Quran with Arabic text and translation.`);
+    setDocumentMeta(`${label} · Noor al-Quran`, `Read ${label} of the Holy Quran with Arabic text and translation.`);
     showSpinner(`Loading ${kind === 'juz' ? 'Juz' : 'Page'}…`);
 
     let editions;
@@ -1604,6 +1756,7 @@
     if (route.name === 'juz')       return renderJuz(route.id);
     if (route.name === 'page')      return renderPage(route.id);
     if (route.name === 'bookmarks') return renderBookmarks();
+    if (route.name === 'duas')      return renderDuas();
     return renderHome();
   }
 
@@ -1825,7 +1978,7 @@
         { key:'home',      title:'Home',            sub:'Return to the surah grid',  href:'#/',          cp:'⌂' },
       ];
 
-      // Surahs — english name / arabic / translation / number
+      // Surahs · english name / arabic / translation / number
       (state.surahs || []).forEach(s => {
         if (!q ||
             String(s.number).includes(q) ||
@@ -2044,7 +2197,7 @@
       const isStandalone =
         window.matchMedia('(display-mode: standalone)').matches ||
         window.navigator.standalone === true;
-      if (isStandalone) return;   // already installed — no banner ever
+      if (isStandalone) return;   // already installed · no banner ever
 
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
@@ -2060,7 +2213,7 @@
         OfflineDownloader.run({ silent: false });
       });
 
-      // iOS Safari fallback — show a "Add to Home Screen" hint after 3s if not dismissed.
+      // iOS Safari fallback · show a "Add to Home Screen" hint after 3s if not dismissed.
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
       const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
       if (isIOS && isSafari && !this._recentlyDismissed()){
@@ -2180,7 +2333,7 @@
       if (failed === 0){
         localStorage.setItem(this.DONE_KEY, translationId);
         updateOfflineBadge();
-        if (!silent) Toast.show('Ready to read offline — all 114 surahs saved.');
+        if (!silent) Toast.show('Ready to read offline · all 114 surahs saved.');
       } else if (!silent){
         Toast.show(`Downloaded ${total - failed} of ${total}. Try again on better connection.`);
       }

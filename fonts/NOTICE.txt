@@ -15,5 +15,5 @@ Licence:   Sadaqa-e-Jaria (free religious use). The font's own notice
 
 If the upstream rights-holders object, swap the @font-face in
 styles.css to the Digital Khatt IndoPak font (SIL OFL 1.1, bundled by
-the earlier commit — recoverable from Git history) or load this font
+the earlier commit · recoverable from Git history) or load this font
 from Tarteel's CDN at runtime instead of self-hosting.
