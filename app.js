@@ -1155,15 +1155,28 @@
 
     // If arriving via #/surah/{id}/verse/{n} — scroll to that verse and flash it.
     // Otherwise scroll to top.
+    //
+    // Arabic (Amiri Quran) and Urdu (Noto Nastaliq) webfonts load async and cause a
+    // large layout reflow. A single scrollIntoView() on the next frame commits to a
+    // position computed *before* the reflow, landing the user thousands of pixels off
+    // for later verses (e.g. 2:255). Fix: scroll on next frame, again after fonts.ready,
+    // and once more after a short settle delay. Use 'auto' (not 'smooth') so each pass
+    // lands solidly instead of animating to a stale target.
     if (verseAnchor){
-      requestAnimationFrame(() => {
+      const landOnVerse = () => {
         const target = wrap.querySelector(`.verse[data-verse="${verseAnchor}"]`);
-        if (target){
-          target.scrollIntoView({ block:'center', behavior:'smooth' });
+        if (!target) return;
+        target.scrollIntoView({ block:'center', behavior:'auto' });
+        if (!target.classList.contains('verse-flash')){
           target.classList.add('verse-flash');
           setTimeout(() => target.classList.remove('verse-flash'), 2500);
         }
-      });
+      };
+      requestAnimationFrame(landOnVerse);
+      if (document.fonts && document.fonts.ready){
+        document.fonts.ready.then(() => requestAnimationFrame(landOnVerse));
+      }
+      setTimeout(landOnVerse, 450);
     } else {
       window.scrollTo({ top: 0, behavior: 'auto' });
     }
