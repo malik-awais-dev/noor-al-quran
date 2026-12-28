@@ -335,19 +335,12 @@
   // via CONFIG.DEFAULT_TRANSLATION, so first-time users see Junagarhi.
   var uiStripped = false;
   function stripSimplifiedUI() {
+    // The redesigned drawer already renders a clean layout: "Translation"
+    // is the section heading in index.html, the reciter row is marked
+    // hidden directly in the markup, and Random surah + Keyboard shortcuts
+    // are first-class Tools entries. Nothing to strip anymore — kept as a
+    // no-op so the init pipeline below still finds it.
     if (uiStripped) return;
-    var r0 = $('#reciterSelect');
-    if (r0 && r0.closest('label')) r0.closest('label').style.display = 'none';
-    // Section heading says "Language & Voice" but voice is hidden; relabel.
-    var sec = $('#translationSelect') && $('#translationSelect').closest('.drawer-section');
-    if (sec) {
-      var h = sec.querySelector('h3');
-      if (h && /Language/.test(h.textContent)) h.textContent = 'Translation';
-    }
-    var rand = $('#drawerRandom');
-    if (rand) rand.remove();
-    var kbd = $('#drawerKbd');
-    if (kbd) kbd.remove();
     uiStripped = true;
   }
 
