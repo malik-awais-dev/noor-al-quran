@@ -1,10 +1,12 @@
     /* ============================================================
-       ARABIC FONT — DigitalKhatt IndoPak (OFL-1.1, self-hosted)
-       Based on the 13-line Indo-Pak mushaf typography. Matches what
-       qul.tarteel.ai/docs/indopak distributes under the same licence.
+       ARABIC FONT — "AlQuran IndoPak" by QuranWBW (Ayman Siddiqui),
+       distributed by qul.tarteel.ai as "Indopak Nastaleeq" font.
+       Matches the classic Taj / Qudratullah printed mushaf look
+       (heavy South-Asian naskh). Self-hosted under the font's
+       Sadaqa-e-Jaria (free religious use) terms; see fonts/NOTICE.txt
+       for the full attribution and licence note.
        Falls back to Amiri Quran → Amiri → system serif so the page is
-       still legible while the webfont is loading or if the download
-       fails offline. See fonts/OFL.txt for the full license text.
+       legible while the webfont is loading or if it fails to load.
        ============================================================ */
     @font-face{
       font-family:'IndoPak';
