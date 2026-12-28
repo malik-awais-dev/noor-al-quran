@@ -1308,7 +1308,7 @@
           el('p', { class:'verse-arabic', lang:'ar', dir:'rtl' }, b.arabic),
         );
         const actions = el('div', { style:'display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;' },
-          el('a', { class:'btn-inline', href:`#/surah/${surahId}` }, 'Open surah'),
+          el('a', { class:'btn-inline', href:`#/surah/${surahId}/verse/${b.numberInSurah}` }, 'Open verse'),
           el('button', { class:'btn-secondary', type:'button' }, 'Remove'),
         );
         actions.lastChild.addEventListener('click', () => {
