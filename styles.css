@@ -1144,6 +1144,13 @@ kbd{
 .install-banner-text{ flex:1; min-width:0; line-height:1.2; }
 .install-banner-text strong{ display:block; font-size:14px; font-weight:600; }
 .install-banner-text small{ display:block; font-size:12px; opacity:.85; margin-top:2px; }
+/* iOS "tap Share" hint: inline the Share glyph next to the word so the
+   instruction reads instantly regardless of locale. */
+.install-banner-text small .ios-share-ico{
+  display:inline-block; vertical-align:-2px; margin:0 2px;
+  color:#fff; opacity:.9;
+}
+.install-banner-text small b{ color:#fff; font-weight:600; }
 .install-banner-actions{ display:flex; align-items:center; gap:6px; flex-shrink:0; }
 .install-btn{
   background:#fff; color:var(--primary); border:0;

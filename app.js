@@ -2186,39 +2186,77 @@
 
   // ==========================================================
   // INSTALL PROMPT (PWA add-to-home-screen banner)
+  //   - Banner is delayed ~5 s so users see the app before being
+  //     asked to install (industry wisdom: accept-rate roughly
+  //     doubles vs. an instant prompt).
+  //   - A drawer "Install app" entry stays available so a user who
+  //     dismissed the banner can still install any time without
+  //     waiting out the 14-day dismiss window.
+  //   - iOS Safari gets a Share-icon hint (no programmatic install
+  //     API on iOS).
   // ==========================================================
   const Install = {
     DISMISS_KEY: 'nq:installDismissed',   // ISO date user last dismissed
     DISMISS_DAYS: 14,                     // hide banner this long after dismiss
+    BANNER_DELAY_MS: 5000,                // let the user see the app first
     _deferred: null,
+    _mode: null,                          // 'native' | 'ios' | null
 
     init(){
       // iOS Safari doesn't fire beforeinstallprompt. Show a manual prompt there.
       const isStandalone =
         window.matchMedia('(display-mode: standalone)').matches ||
         window.navigator.standalone === true;
-      if (isStandalone) return;   // already installed · no banner ever
+      if (isStandalone) return;   // already installed · no banner, no drawer entry
+
+      // Wire the drawer "Install app" entry up front; it stays hidden until
+      // we know how the user can install (native prompt or iOS hint).
+      const drawerBtn = document.getElementById('drawerInstall');
+      if (drawerBtn){
+        drawerBtn.addEventListener('click', () => {
+          Drawer.close();
+          if (this._mode === 'native')    this._accept();
+          else if (this._mode === 'ios')  this._showBanner(/*ios*/ true);
+        });
+      }
 
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         this._deferred = e;
+        this._mode = 'native';
+        this._showDrawerEntry();
         if (this._recentlyDismissed()) return;
-        this._showBanner(/*ios*/ false);
+        setTimeout(() => this._showBanner(/*ios*/ false), this.BANNER_DELAY_MS);
       });
 
       window.addEventListener('appinstalled', () => {
         this._hideBanner();
+        this._hideDrawerEntry();
         Toast.show('Installed! Downloading for offline…');
         // Trigger a full offline download so the installed app works with no network.
         OfflineDownloader.run({ silent: false });
       });
 
-      // iOS Safari fallback · show a "Add to Home Screen" hint after 3s if not dismissed.
+      // iOS Safari fallback — same ~5 s delay, and show the drawer entry
+      // so a dismissed banner doesn't lock the user out.
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
       const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
-      if (isIOS && isSafari && !this._recentlyDismissed()){
-        setTimeout(() => this._showBanner(/*ios*/ true), 3000);
+      if (isIOS && isSafari){
+        this._mode = 'ios';
+        this._showDrawerEntry();
+        if (!this._recentlyDismissed()){
+          setTimeout(() => this._showBanner(/*ios*/ true), this.BANNER_DELAY_MS);
+        }
       }
+    },
+
+    _showDrawerEntry(){
+      const btn = document.getElementById('drawerInstall');
+      if (btn) btn.hidden = false;
+    },
+    _hideDrawerEntry(){
+      const btn = document.getElementById('drawerInstall');
+      if (btn) btn.hidden = true;
     },
 
     _recentlyDismissed(){
@@ -2234,8 +2272,18 @@
       if (ios){
         const text = banner.querySelector('.install-banner-text');
         if (text){
+          // Inline iOS-style Share icon (square with up-arrow) so the
+          // instruction is unmistakable even with no translation of
+          // "Share" to the user's locale.
+          const shareIcon =
+            '<svg class="ios-share-ico" xmlns="http://www.w3.org/2000/svg" ' +
+            'width="14" height="14" viewBox="0 0 24 24" fill="none" ' +
+            'stroke="currentColor" stroke-width="2" stroke-linecap="round" ' +
+            'stroke-linejoin="round" aria-hidden="true">' +
+            '<path d="M12 3v12M8 7l4-4 4 4"/>' +
+            '<path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
           text.innerHTML = '<strong>Install Noor al-Quran</strong>' +
-            '<small>Tap Share → Add to Home Screen</small>';
+            '<small>Tap ' + shareIcon + ' Share, then <b>Add to Home Screen</b></small>';
         }
         const accept = document.getElementById('installAccept');
         if (accept) accept.hidden = true;   // no programmatic install on iOS
