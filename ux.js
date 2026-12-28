@@ -75,7 +75,7 @@
       dark:  { bg:'#231a24', surface:'#2e2230', surface2:'#3a2c3c', ink:'#f1e8ee', muted:'#b0a3b3',
                primary:'#af8eb1', primary2:'#c3a6c5', soft:'#402f42', accent:'#b7d0cc', border:'#443449' } }
   };
-  var DEFAULT_PALETTE = 'green'; // values mirror styles.css defaults exactly
+  var DEFAULT_PALETTE = 'indigo'; // Indigo is the shipped default; Green etc. still selectable from the drawer picker
 
   // Round 5b: legacy Round-4 single-hue ids -> nearest Round-5 theme
   var LEGACY_PALETTE_MAP = {
@@ -303,14 +303,14 @@
     document.head.appendChild(s);
   }
 
-  // ---------- Round 2: pin translation + reciter ----------
+  // ---------- Round 2: pin reciter ----------
+  // Translation is no longer pinned here — the default lives in app.js
+  // (CONFIG.DEFAULT_TRANSLATION = 'ur.jalandhry') and the drawer picker lets
+  // users switch Urdu authors. Reciter stays pinned because its picker is
+  // still hidden by stripSimplifiedUI below.
   function pinSettings() {
     var changed = false;
     try {
-      if (localStorage.getItem('nq:translation') !== PIN_TRANSLATION) {
-        localStorage.setItem('nq:translation', PIN_TRANSLATION);
-        changed = true;
-      }
       if (localStorage.getItem('nq:reciter') !== PIN_RECITER) {
         localStorage.setItem('nq:reciter', PIN_RECITER);
         changed = true;
@@ -327,15 +327,22 @@
   }
 
   // ---------- Round 2: remove simplified-away UI ----------
+  //
+  // Translation picker is kept (users need to switch between Urdu authors:
+  // Jalandhry / Junagarhi / Ahmed Ali, plus the other languages). Reciter
+  // row stays hidden — reciter selection is still deliberately simplified.
+  // The default translation (ur.junagarhi) continues to be set by app.js
+  // via CONFIG.DEFAULT_TRANSLATION, so first-time users see Junagarhi.
   var uiStripped = false;
   function stripSimplifiedUI() {
     if (uiStripped) return;
-    var t = $('#translationSelect');
-    if (t && t.closest('.drawer-section')) t.closest('.drawer-section').remove();
-    else if (t && t.parentElement) {
-      if (t.closest('label')) t.closest('label').style.display = 'none';
-      var r0 = $('#reciterSelect');
-      if (r0 && r0.closest('label')) r0.closest('label').style.display = 'none';
+    var r0 = $('#reciterSelect');
+    if (r0 && r0.closest('label')) r0.closest('label').style.display = 'none';
+    // Section heading says "Language & Voice" but voice is hidden; relabel.
+    var sec = $('#translationSelect') && $('#translationSelect').closest('.drawer-section');
+    if (sec) {
+      var h = sec.querySelector('h3');
+      if (h && /Language/.test(h.textContent)) h.textContent = 'Translation';
     }
     var rand = $('#drawerRandom');
     if (rand) rand.remove();
