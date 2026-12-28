@@ -28,17 +28,17 @@
 
     // Curated translation list. `rtl:true` = language written right-to-left.
     TRANSLATIONS: [
-      { id:'en.sahih',      name:'English — Saheeh International',        lang:'English' },
-      { id:'en.pickthall',  name:'English — Pickthall',                   lang:'English' },
-      { id:'en.yusufali',   name:'English — Yusuf Ali',                   lang:'English' },
-      { id:'ur.jalandhry',  name:'Urdu — Fateh Muhammad Jalandhry',       lang:'Urdu',    rtl:true },
-      { id:'ur.junagarhi',  name:'Urdu — Muhammad Junagarhi',             lang:'Urdu',    rtl:true },
-      { id:'ur.ahmedali',   name:'Urdu — Ahmed Ali',                      lang:'Urdu',    rtl:true },
-      { id:'fr.hamidullah', name:'French — Muhammad Hamidullah',          lang:'French' },
-      { id:'tr.diyanet',    name:'Turkish — Diyanet İşleri',              lang:'Turkish' },
-      { id:'id.indonesian', name:'Indonesian — Kementerian Agama',        lang:'Indonesian' },
-      { id:'es.cortes',     name:'Spanish — Julio Cortés',                lang:'Spanish' },
-      { id:'de.bubenheim',  name:'German — Bubenheim & Elyas',            lang:'German' },
+      { id:'en.sahih',      name:'English · Saheeh International',        lang:'English' },
+      { id:'en.pickthall',  name:'English · Pickthall',                   lang:'English' },
+      { id:'en.yusufali',   name:'English · Yusuf Ali',                   lang:'English' },
+      { id:'ur.jalandhry',  name:'Urdu · Fateh Muhammad Jalandhry',       lang:'Urdu',    rtl:true },
+      { id:'ur.junagarhi',  name:'Urdu · Muhammad Junagarhi',             lang:'Urdu',    rtl:true },
+      { id:'ur.ahmedali',   name:'Urdu · Ahmed Ali',                      lang:'Urdu',    rtl:true },
+      { id:'fr.hamidullah', name:'French · Muhammad Hamidullah',          lang:'French' },
+      { id:'tr.diyanet',    name:'Turkish · Diyanet İşleri',              lang:'Turkish' },
+      { id:'id.indonesian', name:'Indonesian · Kementerian Agama',        lang:'Indonesian' },
+      { id:'es.cortes',     name:'Spanish · Julio Cortés',                lang:'Spanish' },
+      { id:'de.bubenheim',  name:'German · Bubenheim & Elyas',            lang:'German' },
     ],
   };
 
@@ -50,7 +50,7 @@
     reciter:     localStorage.getItem('nq:reciter')     || CONFIG.DEFAULT_RECITER,
     speed:       parseFloat(localStorage.getItem('nq:speed')) || 1,
     surahs: null,          // cached list of 114 surahs (metadata only)
-    currentSurah: null,    // { id, ayahs } — set when a surah view renders (used by audio)
+    currentSurah: null,    // { id, ayahs } · set when a surah view renders (used by audio)
     filterText: '',
     filterType: 'all',     // 'all' | 'meccan' | 'medinan'
     autoplay:      localStorage.getItem('nq:autoplay') === 'true',
@@ -104,7 +104,7 @@
   const BISMILLAH_RE = (() => {
     // Character class for any Arabic diacritic / mark / tatweel
     const M = '[\\u064B-\\u065F\\u0670\\u0640\\u06D6-\\u06ED\\u0610-\\u061A]*';
-    // Bismillah base letters (alef can appear as ا or ٱ — Alef Wasla)
+    // Bismillah base letters (alef can appear as ا or ٱ · Alef Wasla)
     const pattern =
       '^\\s*' +
       'ب' + M + 'س' + M + 'م' + M + '\\s*' +
@@ -129,7 +129,7 @@
     if (description) set('meta[property="og:description"]', description);
   }
 
-  // Absolute deep link to a specific verse — used by Share.
+  // Absolute deep link to a specific verse · used by Share.
   function verseUrl(surahId, numberInSurah){
     return location.origin + location.pathname + '#/surah/' + surahId + '/verse/' + numberInSurah;
   }
@@ -170,7 +170,7 @@
       try{
         localStorage.setItem(CONFIG.CACHE_PREFIX + key, JSON.stringify({ t:Date.now(), v:value }));
       } catch(e){
-        // Storage full — clear our stuff and retry once.
+        // Storage full · clear our stuff and retry once.
         Cache.purge();
         try{ localStorage.setItem(CONFIG.CACHE_PREFIX + key, JSON.stringify({ t:Date.now(), v:value })); } catch(_){}
       }
@@ -263,7 +263,7 @@
     formatText(entry){
       const parts = [entry.arabic];
       if (entry.translation) parts.push('', entry.translation);
-      parts.push('', `— ${entry.surahName} (${entry.surahId}:${entry.numberInSurah})`, verseUrl(entry.surahId, entry.numberInSurah));
+      parts.push('', `· ${entry.surahName} (${entry.surahId}:${entry.numberInSurah})`, verseUrl(entry.surahId, entry.numberInSurah));
       return parts.join('\n');
     },
     async native(entry){
@@ -273,7 +273,7 @@
           text:  this.formatText(entry),
           url:   verseUrl(entry.surahId, entry.numberInSurah),
         });
-      } catch(_){ /* user cancelled — ignore */ }
+      } catch(_){ /* user cancelled · ignore */ }
     },
     async copyText(entry){
       try{ await navigator.clipboard.writeText(this.formatText(entry)); Toast.show('Verse copied'); }
@@ -379,7 +379,7 @@
     const route = Router.parse();
     let active = 'home';
     if (route.name === 'bookmarks') active = 'bookmarks';
-    // "Resume" tab isn't a route — it's only "active" when we're on a surah that matches lastRead
+    // "Resume" tab isn't a route · it's only "active" when we're on a surah that matches lastRead
     const last = LastRead.get();
     if (route.name === 'surah' && last && route.id === last.surahId){
       active = 'continue';
@@ -411,7 +411,7 @@
   // READING STREAK
   //   Tracks each ISO date the user opened any reading view.
   //   Current streak = consecutive days ending today (or yesterday
-  //   if today isn't marked yet — that day is still "active").
+  //   if today isn't marked yet · that day is still "active").
   // ==========================================================
   const Streak = {
     KEY: 'nq:readDays',
@@ -527,7 +527,7 @@
   };
 
   // Track the verse currently in the middle of the viewport while reading a surah.
-  // Uses IntersectionObserver with an inset root margin — a verse is "current"
+  // Uses IntersectionObserver with an inset root margin · a verse is "current"
   // when it's inside the middle 40% band of the viewport.
   //
   // Progress is monotonic *within a surah*: scrolling back up to re-read an
@@ -714,7 +714,7 @@
         $('#abSub').textContent   = reciterById(state.reciter).name;
       }
 
-      // Verse highlights — clear all, then mark current if visible
+      // Verse highlights · clear all, then mark current if visible
       $$('.verse.playing').forEach(el => el.classList.remove('playing'));
       $$('.verse.loading').forEach(el => el.classList.remove('loading'));
       if (active){
@@ -813,7 +813,7 @@
   // -----  HOME  -----
   async function renderHome(){
     setDocumentMeta(
-      'Noor al-Quran — Read the Holy Quran',
+      'Noor al-Quran · Read the Holy Quran',
       'Read the Holy Quran online with beautiful Arabic text, translations in your language, and world-class recitations.'
     );
 
@@ -846,7 +846,7 @@
       wrap.appendChild(continueCard(last));
     }
 
-    // Verse of the Day — async; skeleton first, then real card
+    // Verse of the Day · async; skeleton first, then real card
     const vodSlot = el('div', {});
     vodSlot.appendChild(el('div', { class:'vod-skeleton' }));
     wrap.appendChild(vodSlot);
@@ -965,7 +965,7 @@
       '</div>';
     const body = el('div', { class:'cr-body' },
       el('small', {}, 'Continue reading'),
-      el('strong', {}, `${last.surahName} — verse ${last.numberInSurah}`),
+      el('strong', {}, `${last.surahName} · verse ${last.numberInSurah}`),
     );
     const actions = el('div', { class:'cr-actions' },
       el('a', { class:'btn-inline', href:`#/surah/${last.surahId}/verse/${last.numberInSurah}` }, 'Resume'),
@@ -1079,8 +1079,8 @@
     const isRTL = !!trInfo.rtl;
 
     setDocumentMeta(
-      `${surahMeta.englishName} (${surahMeta.name}) · Surah ${surahMeta.number} — Noor al-Quran`,
-      `Read Surah ${surahMeta.englishName} — ${surahMeta.englishNameTranslation}. ${surahMeta.numberOfAyahs} verses. ${surahMeta.revelationType}. Arabic text with translation and recitation.`
+      `${surahMeta.englishName} (${surahMeta.name}) · Surah ${surahMeta.number} · Noor al-Quran`,
+      `Read Surah ${surahMeta.englishName} · ${surahMeta.englishNameTranslation}. ${surahMeta.numberOfAyahs} verses. ${surahMeta.revelationType}. Arabic text with translation and recitation.`
     );
 
     // Ensure surah list is loaded (for prev/next names)
@@ -1115,7 +1115,7 @@
 
     wrap.appendChild(el('header', { class:'surah-header' },
       el('div', { class:'name-ar' }, surahMeta.name),
-      el('h1', {}, `${surahMeta.englishName} — ${surahMeta.englishNameTranslation}`),
+      el('h1', {}, `${surahMeta.englishName} · ${surahMeta.englishNameTranslation}`),
       el('p', { class:'meta' },
         el('span', {}, `Surah ${surahMeta.number}`),
         el('span', { class:'dot' }),
@@ -1162,7 +1162,7 @@
         el('div', {}, el('small', {}, 'Previous'), el('strong', {}, prev.englishName)),
       ));
     } else {
-      nav.appendChild(el('div', { class:'nav-btn disabled' }, el('span',{},'—'), el('div',{}, el('small',{},'Start'), el('strong',{},''))));
+      nav.appendChild(el('div', { class:'nav-btn disabled' }, el('span',{},'·'), el('div',{}, el('small',{},'Start'), el('strong',{},''))));
     }
     if (next){
       nav.appendChild(el('a', { class:'nav-btn next', href:`#/surah/${next.number}` },
@@ -1172,7 +1172,7 @@
     }
     wrap.appendChild(nav);
 
-    // If arriving via #/surah/{id}/verse/{n} — scroll to that verse and flash it.
+    // If arriving via #/surah/{id}/verse/{n} · scroll to that verse and flash it.
     // Otherwise scroll to top.
     //
     // Arabic (Amiri Quran) and Urdu (Noto Nastaliq) webfonts load async and cause a
@@ -1249,7 +1249,7 @@
       bmBtn.setAttribute('aria-label', on ? 'Remove bookmark' : 'Bookmark this verse');
     });
 
-    // Share button — opens the popover with copy/link/WhatsApp/X/native
+    // Share button · opens the popover with copy/link/WhatsApp/X/native
     const shareBtn = el('button', {
       class:'verse-share-btn', type:'button',
       'aria-label':`Share verse ${ayah.numberInSurah}`, title:'Share verse',
@@ -1287,7 +1287,7 @@
         lang: trInfo.id.split('.')[0],
         dir: isRTL ? 'rtl' : 'ltr',
       }, trAyah.text);
-      p.appendChild(el('small', { class:'verse-translator' }, `— ${trInfo.name}`));
+      p.appendChild(el('small', { class:'verse-translator' }, `· ${trInfo.name}`));
       card.appendChild(p);
     }
     return card;
@@ -1295,7 +1295,7 @@
 
   // -----  BOOKMARKS  -----
   function renderBookmarks(){
-    setDocumentMeta('Bookmarks — Noor al-Quran', 'Your saved verses from the Holy Quran.');
+    setDocumentMeta('Bookmarks · Noor al-Quran', 'Your saved verses from the Holy Quran.');
     main.innerHTML = '';
     const wrap = el('div', { class:'container' });
     main.appendChild(wrap);
@@ -1367,7 +1367,7 @@
       return;
     }
     const label = kind === 'juz' ? `Juz ${id}` : `Page ${id}`;
-    setDocumentMeta(`${label} — Noor al-Quran`, `Read ${label} of the Holy Quran with Arabic text and translation.`);
+    setDocumentMeta(`${label} · Noor al-Quran`, `Read ${label} of the Holy Quran with Arabic text and translation.`);
     showSpinner(`Loading ${kind === 'juz' ? 'Juz' : 'Page'}…`);
 
     let editions;
@@ -1665,7 +1665,7 @@
         { key:'home',      title:'Home',            sub:'Return to the surah grid',  href:'#/',          cp:'⌂' },
       ];
 
-      // Surahs — english name / arabic / translation / number
+      // Surahs · english name / arabic / translation / number
       (state.surahs || []).forEach(s => {
         if (!q ||
             String(s.number).includes(q) ||
@@ -1884,7 +1884,7 @@
       const isStandalone =
         window.matchMedia('(display-mode: standalone)').matches ||
         window.navigator.standalone === true;
-      if (isStandalone) return;   // already installed — no banner ever
+      if (isStandalone) return;   // already installed · no banner ever
 
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
@@ -1900,7 +1900,7 @@
         OfflineDownloader.run({ silent: false });
       });
 
-      // iOS Safari fallback — show a "Add to Home Screen" hint after 3s if not dismissed.
+      // iOS Safari fallback · show a "Add to Home Screen" hint after 3s if not dismissed.
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
       const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
       if (isIOS && isSafari && !this._recentlyDismissed()){
@@ -2020,7 +2020,7 @@
       if (failed === 0){
         localStorage.setItem(this.DONE_KEY, translationId);
         updateOfflineBadge();
-        if (!silent) Toast.show('Ready to read offline — all 114 surahs saved.');
+        if (!silent) Toast.show('Ready to read offline · all 114 surahs saved.');
       } else if (!silent){
         Toast.show(`Downloaded ${total - failed} of ${total}. Try again on better connection.`);
       }
