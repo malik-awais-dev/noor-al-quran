@@ -379,6 +379,7 @@
     const route = Router.parse();
     let active = 'home';
     if (route.name === 'bookmarks') active = 'bookmarks';
+    if (route.name === 'duas')      active = 'duas';
     // "Resume" tab isn't a route — it's only "active" when we're on a surah that matches lastRead
     const last = LastRead.get();
     if (route.name === 'surah' && last && route.id === last.surahId){
@@ -778,6 +779,7 @@
       if (parts[0] === 'juz'       && parts[1]) return { name:'juz',   id: parseInt(parts[1], 10) };
       if (parts[0] === 'page'      && parts[1]) return { name:'page',  id: parseInt(parts[1], 10) };
       if (parts[0] === 'bookmarks')             return { name:'bookmarks' };
+      if (parts[0] === 'duas')                  return { name:'duas' };
       return { name:'home' };
     },
     navigate(hash){ location.hash = hash; },
@@ -845,6 +847,9 @@
     if (last){
       wrap.appendChild(continueCard(last));
     }
+
+    // Today's adhkar teaser — picks morning or evening based on local time.
+    wrap.appendChild(adhkarTeaserCard());
 
     // Verse of the Day — async; skeleton first, then real card
     const vodSlot = el('div', {});
@@ -983,6 +988,29 @@
     card.appendChild(body);
     card.appendChild(actions);
     return card;
+  }
+
+  // Compact teaser on the home page that links into the /duas view and
+  // adapts its icon + copy to the local time of day.
+  function adhkarTeaserCard(){
+    const period = Adhkar.autoPeriod();
+    const isMorning = period === 'morning';
+    const ico = isMorning
+      ? '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>'
+      : '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    const link = el('a', {
+      class: 'home-adhkar-card' + (isMorning ? ' morning' : ' evening'),
+      href: '#/duas',
+      'aria-label': `${isMorning ? 'Morning' : 'Evening'} adhkar`,
+    });
+    link.innerHTML = `
+      <span class="hac-ico" aria-hidden="true">${ico}</span>
+      <span class="hac-body">
+        <span class="hac-title">${isMorning ? 'Morning adhkar' : 'Evening adhkar'}</span>
+        <span class="hac-sub">24 duas from Hisn al-Muslim · tap to read</span>
+      </span>
+      <span class="hac-arrow" aria-hidden="true">→</span>`;
+    return link;
   }
 
   // Navigate to a randomly-selected surah (1..114). Loads the list if needed.
@@ -1356,6 +1384,113 @@
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
+  // ==========================================================
+  // ADHKAR (daily morning / evening remembrance)
+  //   Hisn al-Muslim, chapter "Words of remembrance for morning
+  //   and evening". The same set of 24 items is recited after
+  //   Fajr (morning) and after Asr (evening). We pick a label
+  //   based on local time with a simple noon cut-off; the user
+  //   can flip to the other period with a single button.
+  // ==========================================================
+  const Adhkar = {
+    _cache: null,
+    async load(){
+      if (this._cache) return this._cache;
+      try {
+        const r = await fetch('./data/adhkar.json');
+        if (!r.ok) throw new Error('Failed to load adhkar');
+        this._cache = await r.json();
+        return this._cache;
+      } catch(err){
+        this._cache = null;
+        throw err;
+      }
+    },
+    // Morning before 12:00 local; evening from 12:00 onwards. The user
+    // can override with a manual pick stored per-navigation (not persisted).
+    autoPeriod(){
+      return new Date().getHours() < 12 ? 'morning' : 'evening';
+    },
+  };
+
+  let _duasPeriodOverride = null;   // 'morning' | 'evening' | null (follow clock)
+
+  async function renderDuas(){
+    setDocumentMeta(
+      'Daily Duas · Morning & Evening Adhkar · Noor al-Quran',
+      'Morning and evening remembrance from Hisn al-Muslim (Fortress of the Muslim). Auto-selects the right set based on the time of day.'
+    );
+    main.innerHTML = '';
+    const wrap = el('div', { class:'container adhkar-page' });
+    main.appendChild(wrap);
+
+    wrap.appendChild(el('nav', { class:'breadcrumb', 'aria-label':'Breadcrumb' },
+      el('a', { href:'#/' }, '← Home'),
+    ));
+
+    const period = _duasPeriodOverride || Adhkar.autoPeriod();
+    const isMorning = period === 'morning';
+    const periodLabel  = isMorning ? 'Morning adhkar' : 'Evening adhkar';
+    const periodArabic = isMorning ? 'أَذْكَارُ الصَّبَاحِ' : 'أَذْكَارُ المَسَاءِ';
+    const periodSub    = isMorning
+      ? 'Recited between Fajr and sunrise (or any time in the morning).'
+      : 'Recited between Asr and Maghrib (or any time in the evening).';
+    const sunIcon  = '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
+    const moonIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+    const header = el('header', { class:`adhkar-header adhkar-${period}` });
+    header.innerHTML = `
+      <div class="adhkar-period-ico">${isMorning ? sunIcon : moonIcon}</div>
+      <div class="adhkar-period-body">
+        <h1>${periodLabel}</h1>
+        <p class="adhkar-period-ar" lang="ar" dir="rtl">${periodArabic}</p>
+        <p class="adhkar-period-sub">${periodSub}</p>
+      </div>`;
+    wrap.appendChild(header);
+
+    // Period switcher (flip to the other set manually).
+    const switcher = el('div', { class:'adhkar-switcher' });
+    switcher.appendChild(el('button', {
+      class: 'adhkar-switch-btn' + (isMorning ? ' active' : ''),
+      type: 'button',
+      'aria-pressed': String(isMorning),
+    }, 'Morning'));
+    switcher.appendChild(el('button', {
+      class: 'adhkar-switch-btn' + (!isMorning ? ' active' : ''),
+      type: 'button',
+      'aria-pressed': String(!isMorning),
+    }, 'Evening'));
+    switcher.children[0].addEventListener('click', () => { _duasPeriodOverride = 'morning'; renderDuas(); });
+    switcher.children[1].addEventListener('click', () => { _duasPeriodOverride = 'evening'; renderDuas(); });
+    wrap.appendChild(switcher);
+
+    // Load + render items
+    let data;
+    try { data = await Adhkar.load(); }
+    catch(err){ showError(err, () => renderDuas()); return; }
+
+    wrap.appendChild(el('p', { class:'adhkar-source' },
+      `Source: ${data.source}. Recite each dua the number of times recommended in the tradition.`
+    ));
+
+    const list = el('div', { class:'adhkar-list' });
+    data.items.forEach(item => {
+      const card = el('article', { class:'adhkar-card' });
+      card.innerHTML = `
+        <header class="adhkar-card-head">
+          <span class="adhkar-num">${item.n}</span>
+          <span class="adhkar-count">of ${data.items.length}</span>
+        </header>
+        <p class="adhkar-ar" lang="ar" dir="rtl">${escapeHtml(item.ar)}</p>
+        ${item.en ? `<p class="adhkar-en">${escapeHtml(item.en)}</p>` : ''}
+        ${item.note ? `<p class="adhkar-note">${escapeHtml(item.note)}</p>` : ''}`;
+      list.appendChild(card);
+    });
+    wrap.appendChild(list);
+
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
   // -----  JUZ / PAGE (shared renderer)  -----
   async function renderJuz(id){  return _renderRange('juz',  id); }
   async function renderPage(id){ return _renderRange('page', id); }
@@ -1444,6 +1579,7 @@
     if (route.name === 'juz')       return renderJuz(route.id);
     if (route.name === 'page')      return renderPage(route.id);
     if (route.name === 'bookmarks') return renderBookmarks();
+    if (route.name === 'duas')      return renderDuas();
     return renderHome();
   }
 

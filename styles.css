@@ -1362,3 +1362,163 @@ body.install-banner-open header.site{ top:64px; }
   opacity:0.07;
 }
 [data-theme="dark"] .nq-pattern-bg{ opacity:0.10; }
+
+/* ============================================================
+   ADHKAR (morning & evening daily duas)
+   ------------------------------------------------------------
+   Hero header with the period name in English and Arabic, a
+   sun/moon icon tinted to the time of day, a two-button
+   switcher, then a stacked list of cards. Each card shows
+   Arabic (large) + English, with an optional source note.
+   ============================================================ */
+.adhkar-page{ padding-bottom:80px; }
+
+.adhkar-header{
+  display:grid; grid-template-columns:auto 1fr; gap:16px;
+  align-items:center;
+  padding:28px; margin:16px 0 20px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  box-shadow:0 1px 2px rgba(0,0,0,.04);
+}
+.adhkar-period-ico{
+  width:56px; height:56px;
+  display:grid; place-items:center;
+  border-radius:14px;
+  background:var(--primary-soft); color:var(--primary);
+}
+.adhkar-morning .adhkar-period-ico{
+  background:color-mix(in oklab, var(--accent) 22%, var(--surface));
+  color:var(--accent);
+}
+.adhkar-evening .adhkar-period-ico{
+  background:color-mix(in oklab, var(--primary) 18%, var(--surface));
+  color:var(--primary);
+}
+.adhkar-period-body h1{
+  margin:0; font-size:24px; color:var(--ink);
+  letter-spacing:-.3px;
+}
+.adhkar-period-ar{
+  margin:4px 0 6px;
+  font-family:'IndoPak','Amiri Quran','Amiri',serif;
+  color:var(--primary); font-size:22px; line-height:1;
+}
+.adhkar-period-sub{
+  margin:0; color:var(--muted); font-size:14px; line-height:1.4;
+}
+
+.adhkar-switcher{
+  display:inline-flex; gap:0;
+  padding:4px;
+  background:var(--surface-2);
+  border:1px solid var(--border); border-radius:999px;
+  margin:0 0 16px;
+}
+.adhkar-switch-btn{
+  padding:8px 18px;
+  background:transparent; color:var(--muted);
+  border:0; border-radius:999px;
+  font-size:13px; font-weight:600;
+  transition:background .15s ease, color .15s ease;
+}
+.adhkar-switch-btn:hover{ color:var(--ink); }
+.adhkar-switch-btn.active{
+  background:var(--primary); color:#fff;
+  box-shadow:0 1px 2px rgba(0,0,0,.1);
+}
+
+.adhkar-source{
+  color:var(--muted); font-size:12px;
+  margin:0 0 20px;
+}
+
+.adhkar-list{
+  display:flex; flex-direction:column; gap:10px;
+}
+.adhkar-card{
+  background:var(--surface);
+  border-radius:var(--radius); padding:24px 28px;
+  box-shadow:0 1px 2px rgba(0,0,0,.04);
+  transition:box-shadow .2s ease, transform .2s ease;
+}
+.adhkar-card:hover{
+  box-shadow:0 2px 4px rgba(0,0,0,.04), 0 10px 32px rgba(0,0,0,.06);
+  transform:translateY(-1px);
+}
+[data-theme="dark"] .adhkar-card{ box-shadow:0 1px 2px rgba(0,0,0,.25); }
+[data-theme="dark"] .adhkar-card:hover{ box-shadow:0 2px 4px rgba(0,0,0,.3), 0 10px 32px rgba(0,0,0,.35); }
+
+.adhkar-card-head{
+  display:flex; align-items:center; gap:8px;
+  margin-bottom:14px;
+  color:var(--muted); font-size:12px;
+}
+.adhkar-num{
+  display:inline-grid; place-items:center;
+  width:30px; height:30px; border-radius:50%;
+  background:var(--primary-soft); color:var(--primary);
+  font-size:12px; font-weight:700;
+}
+.adhkar-count{ letter-spacing:.3px; }
+.adhkar-ar{
+  font-family:'IndoPak','Amiri Quran','Amiri',serif;
+  font-size:var(--arabic-size);
+  line-height:var(--arabic-line);
+  direction:rtl; text-align:right;
+  color:var(--ink); margin:0 0 18px;
+}
+.adhkar-en{
+  margin:0 0 10px;
+  color:color-mix(in oklab, var(--ink) 88%, var(--muted));
+  font-size:15px; line-height:1.65;
+  position:relative; padding-top:14px;
+}
+.adhkar-en::before{
+  content:""; position:absolute; top:0; left:0; right:0; height:1px;
+  background:linear-gradient(90deg, transparent, var(--border) 20%, var(--border) 80%, transparent);
+}
+.adhkar-note{
+  margin:0;
+  color:var(--muted); font-size:12px; line-height:1.5;
+  font-style:italic;
+}
+
+/* Home "Today's adhkar" card teaser */
+.home-adhkar-card{
+  display:flex; align-items:center; gap:14px;
+  padding:16px 20px;
+  margin:0 0 20px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  color:var(--ink); text-decoration:none;
+  transition:border-color .15s ease, transform .15s ease;
+}
+.home-adhkar-card:hover{
+  border-color:color-mix(in oklab, var(--primary) 40%, var(--border));
+  transform:translateY(-1px);
+  text-decoration:none;
+}
+.home-adhkar-card .hac-ico{
+  width:44px; height:44px; flex:0 0 auto;
+  display:grid; place-items:center; border-radius:12px;
+  background:var(--primary-soft); color:var(--primary);
+}
+.home-adhkar-card.morning .hac-ico{ background:color-mix(in oklab, var(--accent) 22%, var(--surface)); color:var(--accent); }
+.home-adhkar-card .hac-body{ flex:1; min-width:0; }
+.home-adhkar-card .hac-title{ font-weight:600; font-size:15px; }
+.home-adhkar-card .hac-sub{ color:var(--muted); font-size:12px; margin-top:2px; }
+.home-adhkar-card .hac-arrow{ color:var(--muted); font-size:20px; }
+
+@media (max-width: 640px){
+  .adhkar-header{ padding:20px; grid-template-columns:auto 1fr; gap:12px; }
+  .adhkar-period-ico{ width:46px; height:46px; }
+  .adhkar-period-body h1{ font-size:20px; }
+  .adhkar-period-ar{ font-size:20px; }
+  .adhkar-card{ padding:20px 18px; }
+  .adhkar-switcher{ width:100%; }
+  .adhkar-switch-btn{ flex:1; }
+  .home-adhkar-card{ padding:14px 16px; }
+}
