@@ -1,5 +1,5 @@
     /* ============================================================
-       ARABIC FONT — "AlQuran IndoPak" by QuranWBW (Ayman Siddiqui),
+       ARABIC FONT · "AlQuran IndoPak" by QuranWBW (Ayman Siddiqui),
        distributed by qul.tarteel.ai as "Indopak Nastaleeq" font.
        Matches the classic Taj / Qudratullah printed mushaf look
        (heavy South-Asian naskh). Self-hosted under the font's
@@ -39,7 +39,7 @@
       --arabic-line:   2.1;
     }
 
-    /* Dark theme placeholder — activated in Phase 2 */
+    /* Dark theme placeholder · activated in Phase 2 */
     [data-theme="dark"]{
       --bg:            #0e1613;
       --surface:       #16211d;
@@ -180,7 +180,7 @@ p.verse-translation:not([data-rtl="true"]) {
     }
 
     /* ============================================================
-       HOMEPAGE — SURAH LIST
+       HOMEPAGE · SURAH LIST
        ============================================================ */
     .toolbar{
       display:flex; gap:12px; align-items:center; flex-wrap:wrap;
@@ -551,7 +551,7 @@ p.verse-translation:not([data-rtl="true"]) {
     .empty-state h2{ color:var(--ink); font-size:20px; margin:0 0 8px; }
 
     /* ============================================================
-       AUDIO — per-verse controls + fixed player bar
+       AUDIO · per-verse controls + fixed player bar
        ============================================================ */
     .select-reciter{ max-width:200px; }
 
@@ -1213,7 +1213,7 @@ body.install-banner-open header.site{ top:64px; }
 /* ============================================================
    VERSE READING COMFORT (overrides)
    ------------------------------------------------------------
-   The primary surface in this app is the verse list — tone down
+   The primary surface in this app is the verse list · tone down
    the card chrome, give Arabic breathing room, let the action
    buttons recede when idle, and grow tap targets on touch. All
    rules sit at the end of the stylesheet so they beat the
@@ -1368,7 +1368,7 @@ body.install-banner-open header.site{ top:64px; }
    ------------------------------------------------------------
    Goal: give a first-time reader a drawer that scans in a second.
    - Wider shell so the controls breathe (380 px vs 360 px).
-   - Fixed header + footer, scrollable body between — the close
+   - Fixed header + footer, scrollable body between · the close
      button and streak chip are always reachable.
    - Quick actions ("Continue reading", "Bookmarks", "Random")
      sit at the top as big two-line cards with icon + description.
@@ -1417,7 +1417,7 @@ body.install-banner-open header.site{ top:64px; }
 
 .drawer-body{ padding:16px 18px; gap:0; }
 
-/* Section rhythm — softer dividers, consistent whitespace */
+/* Section rhythm · softer dividers, consistent whitespace */
 .drawer-section{
   padding:0 0 18px;
   margin-bottom:18px;
@@ -1435,7 +1435,7 @@ body.install-banner-open header.site{ top:64px; }
   color:var(--primary); opacity:.85; flex:0 0 auto;
 }
 
-/* Quick-action cards — top of drawer, biggest tap targets */
+/* Quick-action cards · top of drawer, biggest tap targets */
 .drawer-section-quick{
   display:flex; flex-direction:column; gap:8px;
 }
@@ -1526,7 +1526,7 @@ body.install-banner-open header.site{ top:64px; }
   font-size:11px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
 }
 
-/* Footer streak chip — sticks to the bottom, never pushed around */
+/* Footer streak chip · sticks to the bottom, never pushed around */
 .drawer{ display:flex; flex-direction:column; }
 .drawer-foot{
   display:flex; align-items:center; gap:10px;
@@ -1551,7 +1551,7 @@ body.install-banner-open header.site{ top:64px; }
 }
 
 /* ============================================================
-   CONTINUE READING CARD — small-screen fix
+   CONTINUE READING CARD · small-screen fix
    ------------------------------------------------------------
    On narrow viewports the original layout squeezed the surah
    title against the Resume button and the dismiss X. Stack the
