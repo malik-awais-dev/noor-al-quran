@@ -327,15 +327,22 @@
   }
 
   // ---------- Round 2: remove simplified-away UI ----------
+  //
+  // Translation picker is kept (users need to switch between Urdu authors:
+  // Jalandhry / Junagarhi / Ahmed Ali, plus the other languages). Reciter
+  // row stays hidden — reciter selection is still deliberately simplified.
+  // The default translation (ur.junagarhi) continues to be set by app.js
+  // via CONFIG.DEFAULT_TRANSLATION, so first-time users see Junagarhi.
   var uiStripped = false;
   function stripSimplifiedUI() {
     if (uiStripped) return;
-    var t = $('#translationSelect');
-    if (t && t.closest('.drawer-section')) t.closest('.drawer-section').remove();
-    else if (t && t.parentElement) {
-      if (t.closest('label')) t.closest('label').style.display = 'none';
-      var r0 = $('#reciterSelect');
-      if (r0 && r0.closest('label')) r0.closest('label').style.display = 'none';
+    var r0 = $('#reciterSelect');
+    if (r0 && r0.closest('label')) r0.closest('label').style.display = 'none';
+    // Section heading says "Language & Voice" but voice is hidden; relabel.
+    var sec = $('#translationSelect') && $('#translationSelect').closest('.drawer-section');
+    if (sec) {
+      var h = sec.querySelector('h3');
+      if (h && /Language/.test(h.textContent)) h.textContent = 'Translation';
     }
     var rand = $('#drawerRandom');
     if (rand) rand.remove();

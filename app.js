@@ -529,11 +529,30 @@
   // Track the verse currently in the middle of the viewport while reading a surah.
   // Uses IntersectionObserver with an inset root margin — a verse is "current"
   // when it's inside the middle 40% band of the viewport.
+  //
+  // Progress is monotonic *within a surah*: scrolling back up to re-read an
+  // earlier verse must not demote the saved resume point. The high-water mark
+  // is seeded from the persisted lastRead when re-entering the same surah, so
+  // returning readers keep their progress even when the surah opens near the
+  // top (verse 1 would otherwise fire before the user scrolls back down).
   let _readObserver = null;
+  let _sessionMaxVerse = { surahId: null, verse: 0 };
   function trackReadingProgress(surahMeta){
     if (_readObserver) _readObserver.disconnect();
 
+    if (_sessionMaxVerse.surahId !== surahMeta.number){
+      const persisted = LastRead.get();
+      _sessionMaxVerse = {
+        surahId: surahMeta.number,
+        verse: (persisted && persisted.surahId === surahMeta.number)
+          ? (parseInt(persisted.numberInSurah, 10) || 0)
+          : 0,
+      };
+    }
+
     const save = debounce((verseNum) => {
+      if (verseNum <= _sessionMaxVerse.verse) return;
+      _sessionMaxVerse.verse = verseNum;
       LastRead.set({
         surahId: surahMeta.number,
         surahName: surahMeta.englishName,
@@ -1155,15 +1174,28 @@
 
     // If arriving via #/surah/{id}/verse/{n} — scroll to that verse and flash it.
     // Otherwise scroll to top.
+    //
+    // Arabic (Amiri Quran) and Urdu (Noto Nastaliq) webfonts load async and cause a
+    // large layout reflow. A single scrollIntoView() on the next frame commits to a
+    // position computed *before* the reflow, landing the user thousands of pixels off
+    // for later verses (e.g. 2:255). Fix: scroll on next frame, again after fonts.ready,
+    // and once more after a short settle delay. Use 'auto' (not 'smooth') so each pass
+    // lands solidly instead of animating to a stale target.
     if (verseAnchor){
-      requestAnimationFrame(() => {
+      const landOnVerse = () => {
         const target = wrap.querySelector(`.verse[data-verse="${verseAnchor}"]`);
-        if (target){
-          target.scrollIntoView({ block:'center', behavior:'smooth' });
+        if (!target) return;
+        target.scrollIntoView({ block:'center', behavior:'auto' });
+        if (!target.classList.contains('verse-flash')){
           target.classList.add('verse-flash');
           setTimeout(() => target.classList.remove('verse-flash'), 2500);
         }
-      });
+      };
+      requestAnimationFrame(landOnVerse);
+      if (document.fonts && document.fonts.ready){
+        document.fonts.ready.then(() => requestAnimationFrame(landOnVerse));
+      }
+      setTimeout(landOnVerse, 450);
     } else {
       window.scrollTo({ top: 0, behavior: 'auto' });
     }
@@ -1308,7 +1340,7 @@
           el('p', { class:'verse-arabic', lang:'ar', dir:'rtl' }, b.arabic),
         );
         const actions = el('div', { style:'display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;' },
-          el('a', { class:'btn-inline', href:`#/surah/${surahId}` }, 'Open surah'),
+          el('a', { class:'btn-inline', href:`#/surah/${surahId}/verse/${b.numberInSurah}` }, 'Open verse'),
           el('button', { class:'btn-secondary', type:'button' }, 'Remove'),
         );
         actions.lastChild.addEventListener('click', () => {
