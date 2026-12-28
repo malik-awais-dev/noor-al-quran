@@ -409,12 +409,16 @@
 
   // ==========================================================
   // READING STREAK
-  //   Tracks each ISO date the user opened any reading view.
-  //   Current streak = consecutive days ending today (or yesterday
-  //   if today isn't marked yet — that day is still "active").
+  //   - nq:readDays        : JSON array of ISO date strings capped at 400
+  //   - nq:longestStreak   : the highest consecutive-day count ever seen
+  //     (survives a break, so the user can see their personal best even
+  //     after a dropped day)
+  //   Current streak = consecutive days ending today (or yesterday if
+  //   today isn't marked yet — that day is still "active").
   // ==========================================================
   const Streak = {
-    KEY: 'nq:readDays',
+    KEY:      'nq:readDays',
+    KEY_BEST: 'nq:longestStreak',
     _iso(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); },
     _all(){
       try{ return JSON.parse(localStorage.getItem(this.KEY) || '[]'); }
@@ -423,10 +427,14 @@
     mark(){
       const days = this._all();
       const today = this._iso(new Date());
-      if (days[days.length - 1] === today) return;   // already marked today
+      if (days[days.length - 1] === today){
+        // Still record longest in case this is a freshly re-opened session.
+        this._promoteLongest();
+        return;
+      }
       days.push(today);
-      // Cap at 400 days so the log can't grow forever
       localStorage.setItem(this.KEY, JSON.stringify(days.slice(-400)));
+      this._promoteLongest();
       updateStreakUI();
     },
     current(){
@@ -442,10 +450,40 @@
       return n;
     },
     total(){ return this._all().length; },
+    longest(){
+      try{ return Math.max(0, parseInt(localStorage.getItem(this.KEY_BEST) || '0', 10) || 0); }
+      catch(_){ return 0; }
+    },
+    _promoteLongest(){
+      const c = this.current();
+      if (c > this.longest()){
+        try{ localStorage.setItem(this.KEY_BEST, String(c)); } catch(_){}
+      }
+    },
+    markedToday(){
+      const days = this._all();
+      return days[days.length - 1] === this._iso(new Date());
+    },
+    // Return seven { date, iso, marked, isToday } objects for the last
+    // 7 days ending on today — oldest first so they render left-to-right.
+    last7(){
+      const marked = new Set(this._all());
+      const todayIso = this._iso(new Date());
+      const out = [];
+      for (let i = 6; i >= 0; i--){
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const iso = this._iso(d);
+        out.push({ date: d, iso, marked: marked.has(iso), isToday: iso === todayIso });
+      }
+      return out;
+    },
   };
 
   function updateStreakUI(){
     const n = Streak.current();
+    const notYetToday = n > 0 && !Streak.markedToday();
+
     // Drawer entry
     const drawer = $('#drawerStreak');
     const label  = $('#drawerStreakN');
@@ -455,6 +493,7 @@
         drawer.hidden = false;
         label.textContent = `${n}-day streak`;
       }
+      drawer.classList.toggle('streak-nudge', notYetToday);
     }
     // Homepage hero badge (may or may not exist depending on route)
     const heroN = $('#heroStreakN');
@@ -462,7 +501,128 @@
     if (hero && heroN){
       if (n === 0){ hero.hidden = true; }
       else{ hero.hidden = false; heroN.textContent = String(n); }
+      hero.classList.toggle('streak-nudge', notYetToday);
     }
+  }
+
+  // ---------- Streak popover ----------
+  // Opens from the hero badge or the drawer footer chip. Shows a seven-
+  // dot last-week calendar, the longest-ever streak, and a short
+  // encouragement tuned to the user's current state.
+  const StreakPopover = {
+    _el: null,
+    _anchor: null,
+    _onDocClick: null,
+    _onKey: null,
+    open(anchor){
+      this.close();
+      const current = Streak.current();
+      const longest = Streak.longest();
+      const days    = Streak.last7();
+      const marked  = Streak.markedToday();
+
+      let message;
+      if (current === 0){
+        message = 'Fresh start · read one surah to begin a new streak.';
+      } else if (!marked){
+        message = `Open any surah today to keep your ${current}-day streak alive.`;
+      } else {
+        message = `Keep going · ${current} day${current === 1 ? '' : 's'} in a row.`;
+      }
+
+      const dotDay = (d) => {
+        const cls = 'nq-sp-day' +
+          (d.marked  ? ' marked' : '') +
+          (d.isToday ? ' today'  : '');
+        const dayLetter = ['S','M','T','W','T','F','S'][d.date.getDay()];
+        return `<div class="${cls}" title="${d.iso}${d.marked ? ' · read' : ''}">
+                  <span class="nq-sp-dot" aria-hidden="true"></span>
+                  <span class="nq-sp-letter">${dayLetter}</span>
+                </div>`;
+      };
+
+      const pop = el('div', {
+        class: 'nq-streak-popover',
+        role: 'dialog',
+        'aria-label': 'Reading streak',
+      });
+      pop.innerHTML = `
+        <header class="nq-sp-head">
+          <div class="nq-sp-current">
+            <strong>${current}</strong>
+            <span>day${current === 1 ? '' : 's'}${marked ? '' : ' · pending today'}</span>
+          </div>
+          <button type="button" class="nq-sp-close" aria-label="Close">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </header>
+        <div class="nq-sp-week" role="list">${days.map(dotDay).join('')}</div>
+        <p class="nq-sp-msg">${escapeHtml(message)}</p>
+        <footer class="nq-sp-foot">
+          <span class="nq-sp-best">Longest: <strong>${longest}</strong> day${longest === 1 ? '' : 's'}</span>
+        </footer>`;
+
+      document.body.appendChild(pop);
+      this._el = pop;
+      this._anchor = anchor;
+      this._position();
+
+      pop.querySelector('.nq-sp-close').addEventListener('click', () => this.close());
+      this._onDocClick = (e) => {
+        if (!this._el) return;
+        if (this._el.contains(e.target) || (this._anchor && this._anchor.contains(e.target))) return;
+        this.close();
+      };
+      this._onKey = (e) => { if (e.key === 'Escape') this.close(); };
+      document.addEventListener('click', this._onDocClick);
+      document.addEventListener('keydown', this._onKey);
+      window.addEventListener('resize', this._reposition = () => this._position());
+    },
+    _position(){
+      if (!this._el || !this._anchor) return;
+      const a = this._anchor.getBoundingClientRect();
+      const p = this._el;
+      // Prefer below the anchor, centered horizontally; keep inside viewport.
+      p.style.visibility = 'hidden';
+      p.style.position = 'fixed';
+      p.style.top = '0'; p.style.left = '0';
+      const pw = p.offsetWidth, ph = p.offsetHeight;
+      let top = a.bottom + 8;
+      if (top + ph > window.innerHeight - 12) top = Math.max(12, a.top - ph - 8);
+      let left = a.left + a.width / 2 - pw / 2;
+      left = Math.max(12, Math.min(left, window.innerWidth - pw - 12));
+      p.style.top  = top + 'px';
+      p.style.left = left + 'px';
+      p.style.visibility = 'visible';
+    },
+    close(){
+      if (this._el){ this._el.remove(); this._el = null; }
+      this._anchor = null;
+      if (this._onDocClick){ document.removeEventListener('click', this._onDocClick); this._onDocClick = null; }
+      if (this._onKey){ document.removeEventListener('keydown', this._onKey); this._onKey = null; }
+      if (this._reposition){ window.removeEventListener('resize', this._reposition); this._reposition = null; }
+    },
+    toggle(anchor){
+      if (this._el && this._anchor === anchor){ this.close(); return; }
+      this.open(anchor);
+    },
+  };
+
+  // Wire the hero badge and drawer footer chip once; delegate because
+  // #heroStreak is rebuilt on every home-page render.
+  function initStreakChips(){
+    document.addEventListener('click', (e) => {
+      const chip = e.target.closest && e.target.closest('#heroStreak, #drawerStreak');
+      if (!chip) return;
+      // Drawer-streak is also a footer element in the redesigned drawer;
+      // only treat it as a chip when it's actually visible.
+      if (chip.hidden) return;
+      e.stopPropagation();
+      StreakPopover.toggle(chip);
+    });
   }
 
   // ==========================================================
@@ -2098,6 +2258,7 @@
   });
   Install.init();
   updateOfflineBadge();
+  initStreakChips();
 
   Router.init();
   render();
