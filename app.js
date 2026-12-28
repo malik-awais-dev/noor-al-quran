@@ -1469,21 +1469,38 @@
     try { data = await Adhkar.load(); }
     catch(err){ showError(err, () => renderDuas()); return; }
 
+    // Each item carries morning/evening flags (most are both). Show only those
+    // marked for the current period, numbered in a fresh 1..n sequence.
+    const periodItems = data.items.filter(it => isMorning ? it.morning : it.evening);
+
     wrap.appendChild(el('p', { class:'adhkar-source' },
-      `Source: ${data.source}. Recite each dua the number of times recommended in the tradition.`
+      `Source: ${data.source}`
     ));
 
     const list = el('div', { class:'adhkar-list' });
-    data.items.forEach(item => {
+    periodItems.forEach((item, i) => {
       const card = el('article', { class:'adhkar-card' });
+      const repeatBadge = (item.repeat && item.repeat > 1)
+        ? `<span class="adhkar-repeat" title="Recite this many times">× ${item.repeat}</span>` : '';
+      const refBlock = (item.reference_ur || item.reference_en)
+        ? `<p class="adhkar-ref">${escapeHtml(item.reference_ur || item.reference_en)}</p>` : '';
+      const virtueBlock = (item.virtue_ur || item.virtue_en)
+        ? `<details class="adhkar-virtue">
+             <summary>Virtue · فضیلت</summary>
+             ${item.virtue_ur ? `<p lang="ur" dir="rtl" class="adhkar-virtue-ur">${escapeHtml(item.virtue_ur)}</p>` : ''}
+             ${item.virtue_en ? `<p class="adhkar-virtue-en">${escapeHtml(item.virtue_en)}</p>` : ''}
+           </details>` : '';
       card.innerHTML = `
         <header class="adhkar-card-head">
-          <span class="adhkar-num">${item.n}</span>
-          <span class="adhkar-count">of ${data.items.length}</span>
+          <span class="adhkar-num">${i + 1}</span>
+          <span class="adhkar-count">of ${periodItems.length}</span>
+          ${repeatBadge}
         </header>
         <p class="adhkar-ar" lang="ar" dir="rtl">${escapeHtml(item.ar)}</p>
+        ${item.ur ? `<p class="adhkar-ur" lang="ur" dir="rtl">${escapeHtml(item.ur)}</p>` : ''}
         ${item.en ? `<p class="adhkar-en">${escapeHtml(item.en)}</p>` : ''}
-        ${item.note ? `<p class="adhkar-note">${escapeHtml(item.note)}</p>` : ''}`;
+        ${refBlock}
+        ${virtueBlock}`;
       list.appendChild(card);
     });
     wrap.appendChild(list);
