@@ -1364,6 +1364,124 @@ body.install-banner-open header.site{ top:64px; }
 [data-theme="dark"] .nq-pattern-bg{ opacity:0.10; }
 
 /* ============================================================
+   STREAK CHIP + POPOVER
+   ------------------------------------------------------------
+   Make the existing hero badge and drawer streak chip tappable
+   and reveal a small popover with the last-7-day calendar, the
+   longest-ever streak, and a short state-aware message.
+   .streak-nudge: a soft pulse when the user has a live streak
+   but hasn't opened anything yet today, so they notice the chip.
+   ============================================================ */
+
+#heroStreak, #drawerStreak{
+  cursor:pointer;
+  user-select:none;
+  transition:transform .12s ease, box-shadow .15s ease;
+}
+#heroStreak:hover, #drawerStreak:hover{
+  transform:translateY(-1px);
+}
+
+/* "Nudge" pulse when today isn't marked but a streak is live. The
+   animation lives on the accent colour so it reads as "attention"
+   without screaming — stops as soon as the user opens any surah
+   and updateStreakUI() removes the class. */
+.streak-nudge{
+  animation: nq-streak-pulse 2.2s ease-in-out infinite;
+}
+@keyframes nq-streak-pulse{
+  0%,100%{ box-shadow:0 0 0 0 color-mix(in oklab, var(--accent) 45%, transparent); }
+  50%    { box-shadow:0 0 0 6px color-mix(in oklab, var(--accent) 0%, transparent); }
+}
+
+/* Popover shell */
+.nq-streak-popover{
+  position:fixed; z-index:200;
+  width:min(300px, 92vw);
+  padding:14px 16px 12px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:16px;
+  box-shadow:0 10px 32px rgba(0,0,0,.18), 0 2px 6px rgba(0,0,0,.08);
+  color:var(--ink);
+  font-family:'Inter',system-ui,sans-serif;
+  animation:nq-sp-in .14s ease-out;
+}
+[data-theme="dark"] .nq-streak-popover{
+  box-shadow:0 10px 32px rgba(0,0,0,.5), 0 2px 6px rgba(0,0,0,.35);
+}
+@keyframes nq-sp-in{
+  from{ opacity:0; transform:translateY(-4px); }
+  to  { opacity:1; transform:translateY(0); }
+}
+
+.nq-sp-head{
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:10px;
+}
+.nq-sp-current strong{
+  font-size:28px; font-weight:700; color:var(--primary);
+  line-height:1;
+}
+.nq-sp-current span{
+  margin-left:6px;
+  color:var(--muted); font-size:13px;
+}
+.nq-sp-close{
+  width:28px; height:28px; border-radius:50%;
+  display:grid; place-items:center;
+  background:transparent; color:var(--muted);
+  border:0; padding:0;
+  transition:background .15s ease, color .15s ease;
+}
+.nq-sp-close:hover{ background:var(--surface-2); color:var(--ink); }
+
+/* Seven-dot week */
+.nq-sp-week{
+  display:grid; grid-template-columns:repeat(7, 1fr);
+  gap:4px;
+  padding:10px 2px;
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+}
+.nq-sp-day{
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+  padding:4px 0;
+  border-radius:8px;
+}
+.nq-sp-day.today{
+  background:color-mix(in oklab, var(--primary) 8%, transparent);
+}
+.nq-sp-dot{
+  width:14px; height:14px; border-radius:50%;
+  background:transparent;
+  border:1.5px solid var(--border);
+  transition:background .15s ease, border-color .15s ease;
+}
+.nq-sp-day.marked .nq-sp-dot{
+  background:var(--primary);
+  border-color:var(--primary);
+}
+.nq-sp-day.today .nq-sp-dot{ border-color:var(--primary); }
+.nq-sp-letter{
+  font-size:10px; color:var(--muted);
+  letter-spacing:.3px;
+}
+.nq-sp-day.today .nq-sp-letter{ color:var(--primary); font-weight:600; }
+
+.nq-sp-msg{
+  margin:10px 0 8px;
+  color:color-mix(in oklab, var(--ink) 85%, var(--muted));
+  font-size:13px; line-height:1.5;
+}
+.nq-sp-foot{
+  display:flex; align-items:center; justify-content:space-between;
+  color:var(--muted); font-size:12px;
+  padding-top:4px;
+}
+.nq-sp-foot strong{ color:var(--accent); font-weight:700; }
+
+/* ============================================================
    ADHKAR (morning & evening daily duas)
    ------------------------------------------------------------
    Hero header with the period name in English and Arabic, a
